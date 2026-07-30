@@ -1,9 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-
-const AUTH_TOKEN_KEY = 'authToken'
+import { getAuthToken } from '@/auth/token'
 
 export function isAuthenticated() {
-  return localStorage.getItem(AUTH_TOKEN_KEY) !== null
+  return getAuthToken() !== null
 }
 
 export function ProtectedRoute() {
