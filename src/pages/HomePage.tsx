@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 
-function App() {
+export function HomePage() {
   const [dark, setDark] = useState(false)
 
   return (
@@ -9,7 +9,7 @@ function App() {
       className={dark ? 'dark' : ''}
       style={{ colorScheme: dark ? 'dark' : 'light' }}
     >
-      <div className="min-h-svh bg-background text-foreground flex flex-col items-center justify-center gap-4 p-4">
+      <div className="min-h-[calc(100svh-49px)] bg-background text-foreground flex flex-col items-center justify-center gap-4 p-4">
         <h1 className="text-2xl font-semibold">Restoranko</h1>
         <p className="text-muted-foreground text-sm">
           Tailwind + shadcn/ui base theme
@@ -21,5 +21,3 @@ function App() {
     </div>
   )
 }
-
-export default App
