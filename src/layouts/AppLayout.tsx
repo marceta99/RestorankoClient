@@ -1,6 +1,15 @@
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useNavigate } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { clearAuthToken } from '@/auth/token'
 
 export function AppLayout() {
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    clearAuthToken()
+    navigate('/login', { replace: true })
+  }
+
   return (
     <div className="min-h-svh bg-background text-foreground flex flex-col">
       <header className="border-b border-border px-4 py-3 flex items-center gap-4">
@@ -10,6 +19,9 @@ export function AppLayout() {
             Home
           </Link>
         </nav>
+        <Button variant="ghost" size="sm" className="ml-auto" onClick={handleLogout}>
+          Log out
+        </Button>
       </header>
       <main className="flex-1">
         <Outlet />
