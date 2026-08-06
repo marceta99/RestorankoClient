@@ -11,6 +11,18 @@ export interface ChainListItem {
   restaurantCount: number
 }
 
+export function listChains() {
+  return apiFetch<ChainListItem[]>('/api/chains')
+}
+
+export function resendInvite(chainId: string) {
+  return apiFetch<void>(`/api/chains/${chainId}/resend-invite`, { method: 'POST' })
+}
+
+export function deleteChain(chainId: string) {
+  return apiFetch<void>(`/api/chains/${chainId}`, { method: 'DELETE' })
+}
+
 export interface CreateChainRequest {
   name: string
   adminEmail: string

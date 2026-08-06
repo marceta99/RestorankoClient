@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { createChain } from '@/chains/chainsApi'
 import { ApiError } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
@@ -8,12 +9,14 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 export function CreateChainPage() {
+  const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [adminEmail, setAdminEmail] = useState('')
   const [logo, setLogo] = useState<File | null>(null)
 
   const mutation = useMutation({
     mutationFn: createChain,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['chains'] }),
   })
 
   function handleSubmit(event: FormEvent) {
@@ -39,6 +42,11 @@ export function CreateChainPage() {
               .
             </CardDescription>
           </CardHeader>
+          <CardContent>
+            <Button asChild>
+              <Link to="/chains">Back to chains</Link>
+            </Button>
+          </CardContent>
         </Card>
       </div>
     )

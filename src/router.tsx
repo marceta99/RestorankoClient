@@ -4,6 +4,7 @@ import { ProtectedRoute } from '@/auth/ProtectedRoute'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ActivateAccountPage } from '@/pages/ActivateAccountPage'
+import { ChainsListPage } from '@/pages/ChainsListPage'
 import { CreateChainPage } from '@/pages/CreateChainPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'chains', element: <ChainsListPage /> },
           { path: 'chains/new', element: <CreateChainPage /> },
         ],
       },
