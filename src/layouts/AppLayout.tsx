@@ -18,6 +18,9 @@ export function AppLayout() {
           <Link to="/" className="text-muted-foreground hover:text-foreground">
             Home
           </Link>
+          <Link to="/chains/new" className="text-muted-foreground hover:text-foreground">
+            New chain
+          </Link>
         </nav>
         <Button variant="ghost" size="sm" className="ml-auto" onClick={handleLogout}>
           Log out
