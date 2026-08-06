@@ -3,12 +3,17 @@ import { AppLayout } from '@/layouts/AppLayout'
 import { ProtectedRoute } from '@/auth/ProtectedRoute'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
+import { ActivateAccountPage } from '@/pages/ActivateAccountPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+  },
+  {
+    path: '/activate-account',
+    element: <ActivateAccountPage />,
   },
   {
     element: <AppLayout />,
