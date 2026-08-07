@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { SalesRepresentativesSection } from '@/suppliers/SalesRepresentativesSection'
 
 const categoryLabels: Record<SupplierCategory, string> = {
   Food: 'Food',
@@ -116,7 +117,7 @@ export function SingleSupplierPage() {
   }
 
   return (
-    <div className="p-4 flex items-center justify-center">
+    <div className="p-4 flex flex-col items-center gap-4">
       <Card className="w-full max-w-lg">
         <CardHeader>
           <CardTitle>{supplierQuery.data.companyName}</CardTitle>
@@ -261,6 +262,8 @@ export function SingleSupplierPage() {
           </form>
         </CardContent>
       </Card>
+
+      <SalesRepresentativesSection supplierId={id!} />
     </div>
   )
 }
