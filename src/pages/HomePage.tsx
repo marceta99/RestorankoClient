@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
 import {
   Table,
@@ -42,7 +43,11 @@ export function HomePage() {
           <TableBody>
             {restaurantsQuery.data.map((restaurant) => (
               <TableRow key={restaurant.id}>
-                <TableCell className="font-medium">{restaurant.name}</TableCell>
+                <TableCell className="font-medium">
+                  <Link to={`/restaurants/${restaurant.id}`} className="hover:underline">
+                    {restaurant.name}
+                  </Link>
+                </TableCell>
                 <TableCell>
                   {restaurant.address.street}, {restaurant.address.city}
                 </TableCell>

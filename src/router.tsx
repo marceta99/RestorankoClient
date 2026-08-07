@@ -6,6 +6,7 @@ import { LoginPage } from '@/pages/LoginPage'
 import { ActivateAccountPage } from '@/pages/ActivateAccountPage'
 import { ChainsListPage } from '@/pages/ChainsListPage'
 import { CreateChainPage } from '@/pages/CreateChainPage'
+import { SingleRestaurantPage } from '@/pages/SingleRestaurantPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -24,6 +25,7 @@ export const router = createBrowserRouter([
         element: <ProtectedRoute />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'restaurants/:id', element: <SingleRestaurantPage /> },
           { path: 'chains', element: <ChainsListPage /> },
           { path: 'chains/new', element: <CreateChainPage /> },
         ],
