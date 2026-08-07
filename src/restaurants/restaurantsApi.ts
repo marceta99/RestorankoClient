@@ -18,6 +18,19 @@ export function listRestaurants() {
   return apiFetch<Restaurant[]>('/api/restaurants')
 }
 
+export interface CreateRestaurantRequest {
+  name: string
+  address: Address
+  deliveryAddress: Address
+}
+
+export function createRestaurant(request: CreateRestaurantRequest) {
+  return apiFetch<Restaurant>('/api/restaurants', {
+    method: 'POST',
+    body: JSON.stringify(request),
+  })
+}
+
 export interface UpdateRestaurantRequest {
   name: string
   address: Address

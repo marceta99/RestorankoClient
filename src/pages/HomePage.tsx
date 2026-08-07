@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
+import { Button } from '@/components/ui/button'
 import {
   Table,
   TableBody,
@@ -18,7 +19,12 @@ export function HomePage() {
 
   return (
     <div className="p-4 flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Restaurants</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Restaurants</h1>
+        <Button asChild>
+          <Link to="/restaurants/new">New restaurant</Link>
+        </Button>
+      </div>
 
       {restaurantsQuery.isPending && <p className="text-muted-foreground text-sm">Loading…</p>}
       {restaurantsQuery.isError && (
