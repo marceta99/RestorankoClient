@@ -28,3 +28,21 @@ export function createSalesRepresentative(supplierId: string, request: CreateSal
     body: JSON.stringify(request),
   })
 }
+
+export interface RestaurantRepresentative {
+  restaurantId: string
+  restaurantName: string
+  salesRepresentativeId: string | null
+  salesRepresentativeFullName: string | null
+}
+
+export function listRestaurantRepresentatives(supplierId: string) {
+  return apiFetch<RestaurantRepresentative[]>(`/api/suppliers/${supplierId}/restaurant-representatives`)
+}
+
+export function setRestaurantRepresentative(supplierId: string, restaurantId: string, salesRepresentativeId: string) {
+  return apiFetch<void>(`/api/suppliers/${supplierId}/restaurants/${restaurantId}/representative`, {
+    method: 'PUT',
+    body: JSON.stringify({ salesRepresentativeId }),
+  })
+}

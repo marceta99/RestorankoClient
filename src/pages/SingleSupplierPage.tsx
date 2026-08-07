@@ -16,6 +16,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { SalesRepresentativesSection } from '@/suppliers/SalesRepresentativesSection'
+import { RestaurantRepresentativesSection } from '@/suppliers/RestaurantRepresentativesSection'
 
 const categoryLabels: Record<SupplierCategory, string> = {
   Food: 'Food',
@@ -264,6 +265,7 @@ export function SingleSupplierPage() {
       </Card>
 
       <SalesRepresentativesSection supplierId={id!} />
+      <RestaurantRepresentativesSection supplierId={id!} />
     </div>
   )
 }
