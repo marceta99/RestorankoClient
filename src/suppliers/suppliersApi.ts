@@ -31,3 +31,18 @@ export interface Supplier {
 export function listSuppliers() {
   return apiFetch<Supplier[]>('/api/suppliers')
 }
+
+export interface CreateSupplierRequest {
+  companyName: string
+  category: SupplierCategory
+  isAllDay: boolean
+  orderCutoffTime: string | null
+  priceReminderSchedule: PriceReminderSchedule
+}
+
+export function createSupplier(request: CreateSupplierRequest) {
+  return apiFetch<Supplier>('/api/suppliers', {
+    method: 'POST',
+    body: JSON.stringify(request),
+  })
+}

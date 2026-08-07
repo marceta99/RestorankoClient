@@ -1,5 +1,7 @@
+import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { listSuppliers } from '@/suppliers/suppliersApi'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
   Table,
@@ -18,7 +20,12 @@ export function SuppliersListPage() {
 
   return (
     <div className="p-4 flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Suppliers</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Suppliers</h1>
+        <Button asChild>
+          <Link to="/suppliers/new">New supplier</Link>
+        </Button>
+      </div>
 
       {suppliersQuery.isPending && <p className="text-muted-foreground text-sm">Loading…</p>}
       {suppliersQuery.isError && (
