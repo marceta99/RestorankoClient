@@ -1,23 +1,59 @@
-import { useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useQuery } from '@tanstack/react-query'
+import { listRestaurants } from '@/restaurants/restaurantsApi'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 export function HomePage() {
-  const [dark, setDark] = useState(false)
+  const restaurantsQuery = useQuery({
+    queryKey: ['restaurants'],
+    queryFn: listRestaurants,
+  })
 
   return (
-    <div
-      className={dark ? 'dark' : ''}
-      style={{ colorScheme: dark ? 'dark' : 'light' }}
-    >
-      <div className="min-h-[calc(100svh-49px)] bg-background text-foreground flex flex-col items-center justify-center gap-4 p-4">
-        <h1 className="text-2xl font-semibold">Restoranko</h1>
-        <p className="text-muted-foreground text-sm">
-          Tailwind + shadcn/ui base theme
+    <div className="p-4 flex flex-col gap-4">
+      <h1 className="text-xl font-semibold">Restaurants</h1>
+
+      {restaurantsQuery.isPending && <p className="text-muted-foreground text-sm">Loading…</p>}
+      {restaurantsQuery.isError && (
+        <p role="alert" className="text-destructive text-sm">
+          Failed to load restaurants.
         </p>
-        <Button onClick={() => setDark((d) => !d)}>
-          Toggle {dark ? 'light' : 'dark'} mode
-        </Button>
-      </div>
+      )}
+
+      {restaurantsQuery.data && restaurantsQuery.data.length === 0 && (
+        <p className="text-muted-foreground text-sm">No restaurants yet.</p>
+      )}
+
+      {restaurantsQuery.data && restaurantsQuery.data.length > 0 && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Address</TableHead>
+              <TableHead>Delivery address</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {restaurantsQuery.data.map((restaurant) => (
+              <TableRow key={restaurant.id}>
+                <TableCell className="font-medium">{restaurant.name}</TableCell>
+                <TableCell>
+                  {restaurant.address.street}, {restaurant.address.city}
+                </TableCell>
+                <TableCell>
+                  {restaurant.deliveryAddress.street}, {restaurant.deliveryAddress.city}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
     </div>
   )
 }
