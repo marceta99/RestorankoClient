@@ -10,6 +10,7 @@ import { SingleRestaurantPage } from '@/pages/SingleRestaurantPage'
 import { CreateRestaurantPage } from '@/pages/CreateRestaurantPage'
 import { ManagersPage } from '@/pages/ManagersPage'
 import { CreateManagerPage } from '@/pages/CreateManagerPage'
+import { SuppliersListPage } from '@/pages/SuppliersListPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
           { path: 'chains/new', element: <CreateChainPage /> },
           { path: 'managers', element: <ManagersPage /> },
           { path: 'managers/new', element: <CreateManagerPage /> },
+          { path: 'suppliers', element: <SuppliersListPage /> },
         ],
       },
     ],

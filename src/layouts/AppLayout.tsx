@@ -24,6 +24,9 @@ export function AppLayout() {
           <Link to="/managers" className="text-muted-foreground hover:text-foreground">
             Managers
           </Link>
+          <Link to="/suppliers" className="text-muted-foreground hover:text-foreground">
+            Suppliers
+          </Link>
         </nav>
         <Button variant="ghost" size="sm" className="ml-auto" onClick={handleLogout}>
           Log out
