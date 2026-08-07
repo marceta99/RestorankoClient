@@ -46,3 +46,22 @@ export function createSupplier(request: CreateSupplierRequest) {
     body: JSON.stringify(request),
   })
 }
+
+export function getSupplier(supplierId: string) {
+  return apiFetch<Supplier>(`/api/suppliers/${supplierId}`)
+}
+
+export interface UpdateSupplierRequest {
+  companyName: string
+  category: SupplierCategory
+  isAllDay: boolean
+  orderCutoffTime: string | null
+  priceReminderSchedule: PriceReminderSchedule
+}
+
+export function updateSupplier(supplierId: string, request: UpdateSupplierRequest) {
+  return apiFetch<Supplier>(`/api/suppliers/${supplierId}`, {
+    method: 'PUT',
+    body: JSON.stringify(request),
+  })
+}

@@ -51,7 +51,11 @@ export function SuppliersListPage() {
           <TableBody>
             {suppliersQuery.data.map((supplier) => (
               <TableRow key={supplier.id}>
-                <TableCell className="font-medium">{supplier.companyName}</TableCell>
+                <TableCell className="font-medium">
+                  <Link to={`/suppliers/${supplier.id}`} className="hover:underline">
+                    {supplier.companyName}
+                  </Link>
+                </TableCell>
                 <TableCell>{supplier.category}</TableCell>
                 <TableCell>
                   {supplier.isAllDay ? 'All day' : `Until ${supplier.orderCutoffTime}`}
