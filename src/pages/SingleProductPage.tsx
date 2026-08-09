@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { linkSupplierProduct, listOffersForProduct, listProducts } from '@/products/productsApi'
 import { listSuppliers } from '@/suppliers/suppliersApi'
+import { PriceEditor } from '@/pricing/PriceEditor'
 import { ApiError } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -106,7 +107,14 @@ export function SingleProductPage() {
                 {offersQuery.data.map((offer) => (
                   <TableRow key={offer.supplierId}>
                     <TableCell className="font-medium">{offer.supplierCompanyName}</TableCell>
-                    <TableCell>{offer.currentPrice ?? '—'}</TableCell>
+                    <TableCell>
+                      <PriceEditor
+                        supplierId={offer.supplierId}
+                        productId={id!}
+                        currentPrice={offer.currentPrice}
+                        queryKey={offersQueryKey}
+                      />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
