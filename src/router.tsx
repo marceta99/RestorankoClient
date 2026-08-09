@@ -16,6 +16,7 @@ import { SingleSupplierPage } from '@/pages/SingleSupplierPage'
 import { ProductsListPage } from '@/pages/ProductsListPage'
 import { CreateProductPage } from '@/pages/CreateProductPage'
 import { SingleProductPage } from '@/pages/SingleProductPage'
+import { PublicPriceUpdatePage } from '@/pages/PublicPriceUpdatePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -26,6 +27,10 @@ export const router = createBrowserRouter([
   {
     path: '/activate-account',
     element: <ActivateAccountPage />,
+  },
+  {
+    path: '/price-updates/:token',
+    element: <PublicPriceUpdatePage />,
   },
   {
     element: <AppLayout />,
