@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { SalesRepresentativesSection } from '@/suppliers/SalesRepresentativesSection'
 import { RestaurantRepresentativesSection } from '@/suppliers/RestaurantRepresentativesSection'
+import { SupplierProductsSection } from '@/suppliers/SupplierProductsSection'
 
 const categoryLabels: Record<SupplierCategory, string> = {
   Food: 'Food',
@@ -266,6 +267,7 @@ export function SingleSupplierPage() {
 
       <SalesRepresentativesSection supplierId={id!} />
       <RestaurantRepresentativesSection supplierId={id!} />
+      <SupplierProductsSection supplierId={id!} />
     </div>
   )
 }

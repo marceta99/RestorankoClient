@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/api-client'
+import type { ProductCategory, UnitOfMeasure } from '@/products/productsApi'
 
 export type SupplierCategory = 'Food' | 'Drink' | 'Both'
 export type ReminderFrequency = 'Weekly' | 'Monthly'
@@ -64,4 +65,16 @@ export function updateSupplier(supplierId: string, request: UpdateSupplierReques
     method: 'PUT',
     body: JSON.stringify(request),
   })
+}
+
+export interface SupplierProductOffer {
+  productId: string
+  productName: string
+  category: ProductCategory
+  unitOfMeasure: UnitOfMeasure
+  currentPrice: number | null
+}
+
+export function listProductsForSupplier(supplierId: string) {
+  return apiFetch<SupplierProductOffer[]>(`/api/suppliers/${supplierId}/products`)
 }
