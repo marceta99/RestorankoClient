@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { listProductsForSupplier } from '@/suppliers/suppliersApi'
 import { linkSupplierProduct, listProducts } from '@/products/productsApi'
+import { PriceEditor } from '@/pricing/PriceEditor'
 import { ApiError } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -83,7 +84,14 @@ export function SupplierProductsSection({ supplierId }: { supplierId: string }) 
                   <TableCell className="font-medium">{offer.productName}</TableCell>
                   <TableCell>{offer.category}</TableCell>
                   <TableCell>{offer.unitOfMeasure}</TableCell>
-                  <TableCell>{offer.currentPrice ?? '—'}</TableCell>
+                  <TableCell>
+                    <PriceEditor
+                      supplierId={supplierId}
+                      productId={offer.productId}
+                      currentPrice={offer.currentPrice}
+                      queryKey={offersQueryKey}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
