@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { listProducts } from '@/products/productsApi'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
   Table,
@@ -21,7 +23,12 @@ export function ProductsListPage() {
 
   return (
     <div className="p-4 flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Products</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Products</h1>
+        <Button asChild>
+          <Link to="/products/new">New product</Link>
+        </Button>
+      </div>
 
       <Input
         placeholder="Search products…"

@@ -14,6 +14,7 @@ import { SuppliersListPage } from '@/pages/SuppliersListPage'
 import { CreateSupplierPage } from '@/pages/CreateSupplierPage'
 import { SingleSupplierPage } from '@/pages/SingleSupplierPage'
 import { ProductsListPage } from '@/pages/ProductsListPage'
+import { CreateProductPage } from '@/pages/CreateProductPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
           { path: 'suppliers/new', element: <CreateSupplierPage /> },
           { path: 'suppliers/:id', element: <SingleSupplierPage /> },
           { path: 'products', element: <ProductsListPage /> },
+          { path: 'products/new', element: <CreateProductPage /> },
         ],
       },
     ],
