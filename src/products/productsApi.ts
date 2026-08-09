@@ -27,3 +27,19 @@ export function createProduct(request: CreateProductRequest) {
     body: JSON.stringify(request),
   })
 }
+
+export interface SupplierOffer {
+  supplierId: string
+  supplierCompanyName: string
+  currentPrice: number | null
+}
+
+export function listOffersForProduct(productId: string) {
+  return apiFetch<SupplierOffer[]>(`/api/products/${productId}/suppliers-offers`)
+}
+
+export function linkSupplierProduct(productId: string, supplierId: string) {
+  return apiFetch<void>(`/api/products/${productId}/suppliers/${supplierId}`, {
+    method: 'POST',
+  })
+}

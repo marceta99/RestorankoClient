@@ -60,7 +60,11 @@ export function ProductsListPage() {
           <TableBody>
             {productsQuery.data.map((product) => (
               <TableRow key={product.id}>
-                <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell className="font-medium">
+                  <Link to={`/products/${product.id}`} className="hover:underline">
+                    {product.name}
+                  </Link>
+                </TableCell>
                 <TableCell>{product.category}</TableCell>
                 <TableCell>{product.unitOfMeasure}</TableCell>
               </TableRow>
