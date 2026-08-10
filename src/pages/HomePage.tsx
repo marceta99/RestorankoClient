@@ -44,6 +44,7 @@ export function HomePage() {
               <TableHead>Name</TableHead>
               <TableHead>Address</TableHead>
               <TableHead>Delivery address</TableHead>
+              <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -59,6 +60,11 @@ export function HomePage() {
                 </TableCell>
                 <TableCell>
                   {restaurant.deliveryAddress.street}, {restaurant.deliveryAddress.city}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button asChild variant="outline" size="sm">
+                    <Link to={`/restaurants/${restaurant.id}/orders/new`}>New order</Link>
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
