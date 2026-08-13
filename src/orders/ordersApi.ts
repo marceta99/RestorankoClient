@@ -76,3 +76,17 @@ export function setSupplierNote(restaurantId: string, supplierId: string, note: 
     body: JSON.stringify({ note }),
   })
 }
+
+export interface PlacedOrder {
+  orderId: string
+  restaurantId: string
+  placedAt: string
+  supplierGroups: CartSupplierGroup[]
+  total: number
+}
+
+export function placeOrder(restaurantId: string) {
+  return apiFetch<PlacedOrder>(`/api/restaurants/${restaurantId}/orders/place`, {
+    method: 'POST',
+  })
+}

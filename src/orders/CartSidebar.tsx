@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getCart,
+  placeOrder,
   removeCartItem,
   setSupplierNote,
   updateCartItemQuantity,
   type Cart,
+  type PlacedOrder,
 } from '@/orders/ordersApi'
 import { useDebouncedAction } from '@/lib/use-debounced-action'
+import { ApiError } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -15,7 +18,13 @@ export function cartQueryKey(restaurantId: string) {
   return ['restaurants', restaurantId, 'cart']
 }
 
-export function CartSidebar({ restaurantId }: { restaurantId: string }) {
+export function CartSidebar({
+  restaurantId,
+  onOrderPlaced,
+}: {
+  restaurantId: string
+  onOrderPlaced: (placedOrder: PlacedOrder) => void
+}) {
   const queryClient = useQueryClient()
   const debounce = useDebouncedAction()
 
@@ -76,6 +85,21 @@ export function CartSidebar({ restaurantId }: { restaurantId: string }) {
     setPendingNotes((pending) => ({ ...pending, [supplierId]: note }))
     debounce(`note-${supplierId}`, () => noteMutation.mutate({ supplierId, note }))
   }
+
+  const placeMutation = useMutation({
+    mutationFn: () => placeOrder(restaurantId),
+    onSuccess: (placedOrder) => {
+      queryClient.invalidateQueries({ queryKey: cartQueryKey(restaurantId) })
+      onOrderPlaced(placedOrder)
+    },
+  })
+
+  const placeErrorMessage =
+    placeMutation.error instanceof ApiError
+      ? ((placeMutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to place order.')
+      : placeMutation.error
+        ? 'Something went wrong. Please try again.'
+        : null
 
   if (cartQuery.isPending) {
     return <p className="text-muted-foreground text-sm">Loading cart…</p>
@@ -161,9 +185,21 @@ export function CartSidebar({ restaurantId }: { restaurantId: string }) {
       ))}
 
       {cart.supplierGroups.length > 0 && (
-        <div className="flex items-baseline justify-between border-t border-border pt-3">
-          <span className="text-muted-foreground text-sm">Total</span>
-          <span className="text-lg font-medium">{cart.total}</span>
+        <div className="flex flex-col gap-3 border-t border-border pt-3">
+          <div className="flex items-baseline justify-between">
+            <span className="text-muted-foreground text-sm">Total</span>
+            <span className="text-lg font-medium">{cart.total}</span>
+          </div>
+
+          <Button disabled={placeMutation.isPending} onClick={() => placeMutation.mutate()}>
+            {placeMutation.isPending ? 'Placing order…' : 'Place order'}
+          </Button>
+
+          {placeErrorMessage && (
+            <p role="alert" className="text-destructive text-sm">
+              {placeErrorMessage}
+            </p>
+          )}
         </div>
       )}
     </div>

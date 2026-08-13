@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { addItemToCart, searchOffers, type OrderableOffer } from '@/orders/ordersApi'
+import { addItemToCart, searchOffers, type OrderableOffer, type PlacedOrder } from '@/orders/ordersApi'
 import { CartSidebar, cartQueryKey } from '@/orders/CartSidebar'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -31,6 +32,7 @@ export function CreateOrderPage() {
   const queryClient = useQueryClient()
   const { restaurantId } = useParams<{ restaurantId: string }>()
   const [search, setSearch] = useState('')
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null)
 
   const restaurantsQuery = useQuery({
     queryKey: ['restaurants'],
@@ -49,6 +51,45 @@ export function CreateOrderPage() {
       queryClient.setQueryData(cartQueryKey(restaurantId!), cart)
     },
   })
+
+  if (placedOrder) {
+    return (
+      <div className="p-4 flex items-center justify-center">
+        <Card className="w-full max-w-lg">
+          <CardHeader>
+            <CardTitle>Order placed</CardTitle>
+            <CardDescription>
+              {restaurant?.name} · {new Date(placedOrder.placedAt).toLocaleString()}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {placedOrder.supplierGroups.map((group) => (
+              <div key={group.supplierId} className="flex flex-col gap-1">
+                <span className="text-sm font-medium">{group.supplierCompanyName}</span>
+                {group.items.map((item) => (
+                  <div key={item.id} className="flex justify-between text-sm text-muted-foreground">
+                    <span>
+                      {item.quantity} {item.unitOfMeasure} × {item.productName}
+                    </span>
+                    <span>{item.lineTotal}</span>
+                  </div>
+                ))}
+              </div>
+            ))}
+
+            <div className="flex items-baseline justify-between border-t border-border pt-3">
+              <span className="text-muted-foreground text-sm">Total</span>
+              <span className="text-lg font-medium">{placedOrder.total}</span>
+            </div>
+
+            <Button asChild>
+              <Link to="/">Back to restaurants</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
 
   return (
     <div className="p-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
@@ -123,7 +164,7 @@ export function CreateOrderPage() {
       </div>
 
       <aside className="lg:w-80 lg:shrink-0">
-        <CartSidebar restaurantId={restaurantId!} />
+        <CartSidebar restaurantId={restaurantId!} onOrderPlaced={setPlacedOrder} />
       </aside>
     </div>
   )
