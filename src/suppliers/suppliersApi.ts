@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/api-client'
 import type { ProductCategory, UnitOfMeasure } from '@/products/productsApi'
+import type { CreateSalesRepresentativeRequest, SalesRepresentative } from '@/suppliers/salesRepsApi'
 
 export type SupplierCategory = 'Food' | 'Drink' | 'Both'
 export type ReminderFrequency = 'Weekly' | 'Monthly'
@@ -39,10 +40,16 @@ export interface CreateSupplierRequest {
   isAllDay: boolean
   orderCutoffTime: string | null
   priceReminderSchedule: PriceReminderSchedule
+  representatives: CreateSalesRepresentativeRequest[]
+}
+
+export interface CreatedSupplier {
+  supplier: Supplier
+  representatives: SalesRepresentative[]
 }
 
 export function createSupplier(request: CreateSupplierRequest) {
-  return apiFetch<Supplier>('/api/suppliers', {
+  return apiFetch<CreatedSupplier>('/api/suppliers', {
     method: 'POST',
     body: JSON.stringify(request),
   })

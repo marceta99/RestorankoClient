@@ -7,6 +7,7 @@ import {
   type ReminderFrequency,
   type SupplierCategory,
 } from '@/suppliers/suppliersApi'
+import type { Channel } from '@/suppliers/salesRepsApi'
 import { ApiError } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,6 +32,17 @@ const daysOfWeek: DayOfWeek[] = [
   'Sunday',
 ]
 
+interface RepresentativeDraft {
+  fullName: string
+  phoneNumber: string
+  email: string
+  preferredChannel: Channel
+}
+
+function newRepresentativeDraft(): RepresentativeDraft {
+  return { fullName: '', phoneNumber: '', email: '', preferredChannel: 'Sms' }
+}
+
 export function CreateSupplierPage() {
   const queryClient = useQueryClient()
   const [companyName, setCompanyName] = useState('')
@@ -42,11 +54,28 @@ export function CreateSupplierPage() {
   const [dayOfWeek, setDayOfWeek] = useState<DayOfWeek>('Monday')
   const [dayOfMonth, setDayOfMonth] = useState(1)
   const [timeOfDay, setTimeOfDay] = useState('09:00')
+  const [representatives, setRepresentatives] = useState<RepresentativeDraft[]>([newRepresentativeDraft()])
 
   const mutation = useMutation({
     mutationFn: createSupplier,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['suppliers'] }),
   })
+
+  function updateRepresentative(index: number, patch: Partial<RepresentativeDraft>) {
+    setRepresentatives((current) =>
+      current.map((representative, currentIndex) =>
+        currentIndex === index ? { ...representative, ...patch } : representative,
+      ),
+    )
+  }
+
+  function addRepresentative() {
+    setRepresentatives((current) => [...current, newRepresentativeDraft()])
+  }
+
+  function removeRepresentative(index: number) {
+    setRepresentatives((current) => current.filter((_representative, currentIndex) => currentIndex !== index))
+  }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -62,6 +91,12 @@ export function CreateSupplierPage() {
         dayOfMonth: frequency === 'Monthly' ? dayOfMonth : null,
         timeOfDay: `${timeOfDay}:00`,
       },
+      representatives: representatives.map((representative) => ({
+        fullName: representative.fullName,
+        phoneNumber: representative.phoneNumber,
+        email: representative.email.trim() === '' ? null : representative.email,
+        preferredChannel: representative.preferredChannel,
+      })),
     })
   }
 
@@ -78,7 +113,10 @@ export function CreateSupplierPage() {
         <Card className="w-full max-w-sm">
           <CardHeader>
             <CardTitle>Supplier created</CardTitle>
-            <CardDescription>{mutation.data.companyName} was added.</CardDescription>
+            <CardDescription>
+              {mutation.data.supplier.companyName} was added with {mutation.data.representatives.length}{' '}
+              representative{mutation.data.representatives.length === 1 ? '' : 's'}.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild>
@@ -221,6 +259,75 @@ export function CreateSupplierPage() {
                   </div>
                 </>
               )}
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">Sales representatives</span>
+                <Button type="button" size="sm" variant="outline" onClick={addRepresentative}>
+                  Add another
+                </Button>
+              </div>
+              <p className="text-muted-foreground text-xs">At least one representative is required.</p>
+
+              {representatives.map((representative, index) => (
+                <div key={index} className="flex flex-col gap-2 border border-border rounded-md p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">Representative {index + 1}</span>
+                    {representatives.length > 1 && (
+                      <Button type="button" size="sm" variant="ghost" onClick={() => removeRepresentative(index)}>
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={`repFullName-${index}`}>Full name</Label>
+                    <Input
+                      id={`repFullName-${index}`}
+                      required
+                      value={representative.fullName}
+                      onChange={(event) => updateRepresentative(index, { fullName: event.target.value })}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={`repPhoneNumber-${index}`}>Phone number</Label>
+                    <Input
+                      id={`repPhoneNumber-${index}`}
+                      required
+                      value={representative.phoneNumber}
+                      onChange={(event) => updateRepresentative(index, { phoneNumber: event.target.value })}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={`repEmail-${index}`}>Email (optional)</Label>
+                    <Input
+                      id={`repEmail-${index}`}
+                      type="email"
+                      value={representative.email}
+                      onChange={(event) => updateRepresentative(index, { email: event.target.value })}
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={`repChannel-${index}`}>Preferred channel</Label>
+                    <Select
+                      value={representative.preferredChannel}
+                      onValueChange={(value) => updateRepresentative(index, { preferredChannel: value as Channel })}
+                    >
+                      <SelectTrigger id={`repChannel-${index}`} className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Sms">SMS</SelectItem>
+                        <SelectItem value="Email">Email</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              ))}
             </div>
 
             {errorMessage && (
