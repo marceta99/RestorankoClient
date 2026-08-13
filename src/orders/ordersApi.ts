@@ -20,3 +20,59 @@ export function searchOffers(productName?: string) {
   const query = productName ? `?productName=${encodeURIComponent(productName)}` : ''
   return apiFetch<OrderableOffer[]>(`/api/orders/offers${query}`)
 }
+
+export interface CartItem {
+  id: string
+  supplierProductId: string
+  productName: string
+  unitOfMeasure: UnitOfMeasure
+  quantity: number
+  unitPrice: number
+  lineTotal: number
+}
+
+export interface CartSupplierGroup {
+  supplierId: string
+  supplierCompanyName: string
+  noteToSupplier: string | null
+  items: CartItem[]
+  subtotal: number
+}
+
+export interface Cart {
+  orderId: string | null
+  restaurantId: string
+  supplierGroups: CartSupplierGroup[]
+  total: number
+}
+
+export function getCart(restaurantId: string) {
+  return apiFetch<Cart>(`/api/restaurants/${restaurantId}/orders/cart`)
+}
+
+export function addItemToCart(restaurantId: string, supplierId: string, productId: string, quantity: number) {
+  return apiFetch<Cart>(`/api/restaurants/${restaurantId}/orders/items`, {
+    method: 'POST',
+    body: JSON.stringify({ supplierId, productId, quantity }),
+  })
+}
+
+export function updateCartItemQuantity(restaurantId: string, cartItemId: string, quantity: number) {
+  return apiFetch<Cart>(`/api/restaurants/${restaurantId}/orders/items/${cartItemId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ quantity }),
+  })
+}
+
+export function removeCartItem(restaurantId: string, cartItemId: string) {
+  return apiFetch<Cart>(`/api/restaurants/${restaurantId}/orders/items/${cartItemId}`, {
+    method: 'DELETE',
+  })
+}
+
+export function setSupplierNote(restaurantId: string, supplierId: string, note: string | null) {
+  return apiFetch<Cart>(`/api/restaurants/${restaurantId}/orders/suppliers/${supplierId}/note`, {
+    method: 'PUT',
+    body: JSON.stringify({ note }),
+  })
+}
