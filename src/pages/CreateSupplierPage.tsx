@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import {
   createSupplier,
@@ -7,7 +7,8 @@ import {
   type ReminderFrequency,
   type SupplierCategory,
 } from '@/suppliers/suppliersApi'
-import type { Channel } from '@/suppliers/salesRepsApi'
+import { setRestaurantRepresentative, type Channel } from '@/suppliers/salesRepsApi'
+import { listRestaurants } from '@/restaurants/restaurantsApi'
 import { ApiError } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -55,9 +56,44 @@ export function CreateSupplierPage() {
   const [dayOfMonth, setDayOfMonth] = useState(1)
   const [timeOfDay, setTimeOfDay] = useState('09:00')
   const [representatives, setRepresentatives] = useState<RepresentativeDraft[]>([newRepresentativeDraft()])
+  // restaurantId -> index into `representatives`, for restaurants the user chose to link now.
+  const [restaurantLinks, setRestaurantLinks] = useState<Record<string, number>>({})
+
+  const restaurantsQuery = useQuery({
+    queryKey: ['restaurants'],
+    queryFn: listRestaurants,
+  })
 
   const mutation = useMutation({
-    mutationFn: createSupplier,
+    mutationFn: async () => {
+      const created = await createSupplier({
+        companyName,
+        category,
+        isAllDay,
+        orderCutoffTime: isAllDay ? null : `${orderCutoffTime}:00`,
+        priceReminderSchedule: {
+          remindersEnabled,
+          frequency,
+          dayOfWeek: frequency === 'Weekly' ? dayOfWeek : null,
+          dayOfMonth: frequency === 'Monthly' ? dayOfMonth : null,
+          timeOfDay: `${timeOfDay}:00`,
+        },
+        representatives: representatives.map((representative) => ({
+          fullName: representative.fullName,
+          phoneNumber: representative.phoneNumber,
+          email: representative.email.trim() === '' ? null : representative.email,
+          preferredChannel: representative.preferredChannel,
+        })),
+      })
+
+      await Promise.all(
+        Object.entries(restaurantLinks).map(([restaurantId, representativeIndex]) =>
+          setRestaurantRepresentative(created.supplier.id, restaurantId, created.representatives[representativeIndex].id),
+        ),
+      )
+
+      return created
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['suppliers'] }),
   })
 
@@ -75,29 +111,37 @@ export function CreateSupplierPage() {
 
   function removeRepresentative(index: number) {
     setRepresentatives((current) => current.filter((_representative, currentIndex) => currentIndex !== index))
+    setRestaurantLinks((current) => {
+      const next: Record<string, number> = {}
+      for (const [restaurantId, representativeIndex] of Object.entries(current)) {
+        if (representativeIndex === index) {
+          continue
+        }
+        next[restaurantId] = representativeIndex > index ? representativeIndex - 1 : representativeIndex
+      }
+      return next
+    })
+  }
+
+  function toggleRestaurantLink(restaurantId: string, linked: boolean) {
+    setRestaurantLinks((current) => {
+      const next = { ...current }
+      if (linked) {
+        next[restaurantId] = 0
+      } else {
+        delete next[restaurantId]
+      }
+      return next
+    })
+  }
+
+  function setRestaurantLinkRepresentative(restaurantId: string, representativeIndex: number) {
+    setRestaurantLinks((current) => ({ ...current, [restaurantId]: representativeIndex }))
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    mutation.mutate({
-      companyName,
-      category,
-      isAllDay,
-      orderCutoffTime: isAllDay ? null : `${orderCutoffTime}:00`,
-      priceReminderSchedule: {
-        remindersEnabled,
-        frequency,
-        dayOfWeek: frequency === 'Weekly' ? dayOfWeek : null,
-        dayOfMonth: frequency === 'Monthly' ? dayOfMonth : null,
-        timeOfDay: `${timeOfDay}:00`,
-      },
-      representatives: representatives.map((representative) => ({
-        fullName: representative.fullName,
-        phoneNumber: representative.phoneNumber,
-        email: representative.email.trim() === '' ? null : representative.email,
-        preferredChannel: representative.preferredChannel,
-      })),
-    })
+    mutation.mutate()
   }
 
   const errorMessage =
@@ -115,7 +159,10 @@ export function CreateSupplierPage() {
             <CardTitle>Supplier created</CardTitle>
             <CardDescription>
               {mutation.data.supplier.companyName} was added with {mutation.data.representatives.length}{' '}
-              representative{mutation.data.representatives.length === 1 ? '' : 's'}.
+              representative{mutation.data.representatives.length === 1 ? '' : 's'}
+              {Object.keys(restaurantLinks).length > 0 &&
+                `, linked to ${Object.keys(restaurantLinks).length} restaurant${Object.keys(restaurantLinks).length === 1 ? '' : 's'}`}
+              .
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -329,6 +376,49 @@ export function CreateSupplierPage() {
                 </div>
               ))}
             </div>
+
+            {restaurantsQuery.data && restaurantsQuery.data.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <span className="text-sm font-medium">Assign to restaurants (optional)</span>
+                <p className="text-muted-foreground text-xs">
+                  Skip this and assign representatives per restaurant later if you'd rather.
+                </p>
+
+                {restaurantsQuery.data.map((restaurant) => {
+                  const isLinked = restaurant.id in restaurantLinks
+
+                  return (
+                    <div key={restaurant.id} className="flex items-center gap-2">
+                      <Checkbox
+                        id={`restaurantLink-${restaurant.id}`}
+                        checked={isLinked}
+                        onCheckedChange={(checked) => toggleRestaurantLink(restaurant.id, checked === true)}
+                      />
+                      <Label htmlFor={`restaurantLink-${restaurant.id}`} className="font-normal flex-1">
+                        {restaurant.name}
+                      </Label>
+                      {isLinked && (
+                        <Select
+                          value={String(restaurantLinks[restaurant.id])}
+                          onValueChange={(value) => setRestaurantLinkRepresentative(restaurant.id, Number(value))}
+                        >
+                          <SelectTrigger size="sm" className="w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {representatives.map((representative, index) => (
+                              <SelectItem key={index} value={String(index)}>
+                                {representative.fullName || `Representative ${index + 1}`}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
 
             {errorMessage && (
               <p role="alert" className="text-destructive text-sm">
