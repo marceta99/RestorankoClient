@@ -12,6 +12,7 @@ export function CreateChainPage() {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [adminEmail, setAdminEmail] = useState('')
+  const [adminPhoneNumber, setAdminPhoneNumber] = useState('')
   const [logo, setLogo] = useState<File | null>(null)
 
   const mutation = useMutation({
@@ -21,7 +22,7 @@ export function CreateChainPage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    mutation.mutate({ name, adminEmail, logo })
+    mutation.mutate({ name, adminEmail, adminPhoneNumber, logo })
   }
 
   const errorMessage =
@@ -78,6 +79,16 @@ export function CreateChainPage() {
                 required
                 value={adminEmail}
                 onChange={(event) => setAdminEmail(event.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="adminPhoneNumber">Admin phone number</Label>
+              <Input
+                id="adminPhoneNumber"
+                type="tel"
+                required
+                value={adminPhoneNumber}
+                onChange={(event) => setAdminPhoneNumber(event.target.value)}
               />
             </div>
             <div className="flex flex-col gap-2">
