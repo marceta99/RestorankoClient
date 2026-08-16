@@ -31,12 +31,20 @@ export interface CartItem {
   lineTotal: number
 }
 
+export type DeliveryStatus =
+  | 'InsideCart'
+  | 'OrderMessageSentToSupplier'
+  | 'OrderMessageSentToSupplierFailed'
+  | 'RestaurantReceivedOrder'
+  | 'RestaurantPartiallyReceivedOrder'
+
 export interface CartSupplierGroup {
   supplierId: string
   supplierCompanyName: string
   noteToSupplier: string | null
   items: CartItem[]
   subtotal: number
+  deliveryStatus: DeliveryStatus
 }
 
 export interface Cart {

@@ -26,6 +26,7 @@ export function deleteChain(chainId: string) {
 export interface CreateChainRequest {
   name: string
   adminEmail: string
+  adminPhoneNumber: string
   logo: File | null
 }
 
@@ -33,6 +34,7 @@ export function createChain(request: CreateChainRequest) {
   const formData = new FormData()
   formData.set('Name', request.name)
   formData.set('AdminEmail', request.adminEmail)
+  formData.set('AdminPhoneNumber', request.adminPhoneNumber)
   if (request.logo) {
     formData.set('Logo', request.logo)
   }
