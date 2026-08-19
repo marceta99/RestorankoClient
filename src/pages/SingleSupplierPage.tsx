@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SalesRepresentativesSection } from '@/suppliers/SalesRepresentativesSection'
 import { RestaurantRepresentativesSection } from '@/suppliers/RestaurantRepresentativesSection'
 import { SupplierProductsSection } from '@/suppliers/SupplierProductsSection'
+import { PriceReminderHistorySection } from '@/suppliers/PriceReminderHistorySection'
 
 const categoryLabels: Record<SupplierCategory, string> = {
   Food: 'Food',
@@ -268,6 +269,7 @@ export function SingleSupplierPage() {
       <SalesRepresentativesSection supplierId={id!} />
       <RestaurantRepresentativesSection supplierId={id!} />
       <SupplierProductsSection supplierId={id!} />
+      <PriceReminderHistorySection supplierId={id!} />
     </div>
   )
 }
