@@ -62,9 +62,14 @@ export function HomePage() {
                   {restaurant.deliveryAddress.street}, {restaurant.deliveryAddress.city}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button asChild variant="outline" size="sm">
-                    <Link to={`/restaurants/${restaurant.id}/orders/new`}>New order</Link>
-                  </Button>
+                  <div className="flex justify-end gap-2">
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={`/restaurants/${restaurant.id}/orders/history`}>Order history</Link>
+                    </Button>
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={`/restaurants/${restaurant.id}/orders/new`}>New order</Link>
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}

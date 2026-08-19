@@ -1,13 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  addItemToCart,
-  searchOffers,
-  type DeliveryStatus,
-  type OrderableOffer,
-  type PlacedOrder,
-} from '@/orders/ordersApi'
+import { addItemToCart, searchOffers, type OrderableOffer, type PlacedOrder } from '@/orders/ordersApi'
+import { deliveryStatusLabel, deliveryStatusVariant } from '@/orders/deliveryStatus'
 import { CartSidebar, cartQueryKey } from '@/orders/CartSidebar'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
 import { Button } from '@/components/ui/button'
@@ -32,25 +27,6 @@ function availabilityLabel(offer: OrderableOffer) {
     return 'Closed for today'
   }
   return offer.isAllDay ? 'All day' : `Until ${toDisplayTime(offer.orderCutoffTime!)}`
-}
-
-function deliveryStatusLabel(status: DeliveryStatus) {
-  switch (status) {
-    case 'OrderMessageSentToSupplier':
-      return 'Sent'
-    case 'OrderMessageSentToSupplierFailed':
-      return 'Failed to send'
-    case 'RestaurantReceivedOrder':
-      return 'Received'
-    case 'RestaurantPartiallyReceivedOrder':
-      return 'Partially received'
-    case 'InsideCart':
-      return 'Pending'
-  }
-}
-
-function deliveryStatusVariant(status: DeliveryStatus) {
-  return status === 'OrderMessageSentToSupplierFailed' ? 'destructive' : 'secondary'
 }
 
 export function CreateOrderPage() {

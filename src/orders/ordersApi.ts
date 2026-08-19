@@ -45,6 +45,7 @@ export interface CartSupplierGroup {
   items: CartItem[]
   subtotal: number
   deliveryStatus: DeliveryStatus
+  deliveryNote: string | null
 }
 
 export interface Cart {
@@ -97,4 +98,44 @@ export function placeOrder(restaurantId: string) {
   return apiFetch<PlacedOrder>(`/api/restaurants/${restaurantId}/orders/place`, {
     method: 'POST',
   })
+}
+
+export interface OrderHistoryFilters {
+  fromDate?: string
+  toDate?: string
+  supplierId?: string
+  status?: DeliveryStatus
+  minPrice?: number
+  maxPrice?: number
+}
+
+export function getOrderHistory(restaurantId: string, filters: OrderHistoryFilters) {
+  const params = new URLSearchParams()
+  if (filters.fromDate) params.set('fromDate', filters.fromDate)
+  if (filters.toDate) params.set('toDate', filters.toDate)
+  if (filters.supplierId) params.set('supplierId', filters.supplierId)
+  if (filters.status) params.set('status', filters.status)
+  if (filters.minPrice !== undefined) params.set('minPrice', String(filters.minPrice))
+  if (filters.maxPrice !== undefined) params.set('maxPrice', String(filters.maxPrice))
+
+  const query = params.toString()
+  return apiFetch<PlacedOrder[]>(`/api/restaurants/${restaurantId}/orders/history${query ? `?${query}` : ''}`)
+}
+
+export type DeliveryOutcome = 'Received' | 'PartiallyReceived'
+
+export function updateSupplierOrderDeliveryStatus(
+  restaurantId: string,
+  orderId: string,
+  supplierId: string,
+  deliveryOutcome: DeliveryOutcome,
+  deliveryNote: string | null,
+) {
+  return apiFetch<PlacedOrder>(
+    `/api/restaurants/${restaurantId}/orders/${orderId}/suppliers/${supplierId}/delivery-status`,
+    {
+      method: 'PUT',
+      body: JSON.stringify({ deliveryOutcome, deliveryNote }),
+    },
+  )
 }
