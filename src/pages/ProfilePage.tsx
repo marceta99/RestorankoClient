@@ -1,13 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { getMe, updateProfile } from '@/users/usersApi'
+import { getMe, meQueryKey, updateProfile } from '@/users/usersApi'
 import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-
-const meQueryKey = ['me']
 
 export function ProfilePage() {
   const queryClient = useQueryClient()

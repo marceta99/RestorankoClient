@@ -19,6 +19,8 @@ export interface CurrentUser {
   assignedRestaurants: AssignedRestaurant[]
 }
 
+export const meQueryKey = ['me'] as const
+
 export function getMe() {
   return apiFetch<CurrentUser>('/api/users/me')
 }

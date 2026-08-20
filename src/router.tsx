@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/layouts/AppLayout'
 import { ProtectedRoute } from '@/auth/ProtectedRoute'
-import { HomePage } from '@/pages/HomePage'
+import { HomeRedirect } from '@/pages/HomeRedirect'
 import { LoginPage } from '@/pages/LoginPage'
 import { ActivateAccountPage } from '@/pages/ActivateAccountPage'
 import { ChainsListPage } from '@/pages/ChainsListPage'
@@ -41,7 +41,7 @@ export const router = createBrowserRouter([
       {
         element: <ProtectedRoute />,
         children: [
-          { index: true, element: <HomePage /> },
+          { index: true, element: <HomeRedirect /> },
           { path: 'restaurants/new', element: <CreateRestaurantPage /> },
           { path: 'restaurants/:id', element: <SingleRestaurantPage /> },
           { path: 'restaurants/:restaurantId/orders/new', element: <CreateOrderPage /> },
