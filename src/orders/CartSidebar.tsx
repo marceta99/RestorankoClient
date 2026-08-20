@@ -10,7 +10,7 @@ import {
   type PlacedOrder,
 } from '@/orders/ordersApi'
 import { useDebouncedAction } from '@/lib/use-debounced-action'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -27,6 +27,7 @@ export function CartSidebar({
 }) {
   const queryClient = useQueryClient()
   const debounce = useDebouncedAction()
+  const { showErrorToast } = useToast()
 
   // Local overrides so the stepper and the note field respond instantly while the debounced
   // request is still pending; cleared once the server's cart comes back.
@@ -92,14 +93,8 @@ export function CartSidebar({
       queryClient.invalidateQueries({ queryKey: cartQueryKey(restaurantId) })
       onOrderPlaced(placedOrder)
     },
+    onError: (error) => showErrorToast(error, 'Failed to place order.'),
   })
-
-  const placeErrorMessage =
-    placeMutation.error instanceof ApiError
-      ? ((placeMutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to place order.')
-      : placeMutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (cartQuery.isPending) {
     return <p className="text-muted-foreground text-sm">Loading cart…</p>
@@ -194,12 +189,6 @@ export function CartSidebar({
           <Button disabled={placeMutation.isPending} onClick={() => placeMutation.mutate()}>
             {placeMutation.isPending ? 'Placing order…' : 'Place order'}
           </Button>
-
-          {placeErrorMessage && (
-            <p role="alert" className="text-destructive text-sm">
-              {placeErrorMessage}
-            </p>
-          )}
         </div>
       )}
     </div>

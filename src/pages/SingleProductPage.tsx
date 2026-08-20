@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { linkSupplierProduct, listOffersForProduct, listProducts } from '@/products/productsApi'
 import { listSuppliers } from '@/suppliers/suppliersApi'
 import { PriceEditor } from '@/pricing/PriceEditor'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -19,6 +19,7 @@ import {
 
 export function SingleProductPage() {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const { id } = useParams<{ id: string }>()
   const offersQueryKey = ['products', id, 'suppliers-offers']
 
@@ -47,14 +48,8 @@ export function SingleProductPage() {
       queryClient.invalidateQueries({ queryKey: offersQueryKey })
       setSelectedSupplierId('')
     },
+    onError: (error) => showErrorToast(error, 'Failed to link supplier.'),
   })
-
-  const errorMessage =
-    linkMutation.error instanceof ApiError
-      ? ((linkMutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to link supplier.')
-      : linkMutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (productsQuery.isPending) {
     return <p className="text-muted-foreground text-sm p-4">Loading…</p>
@@ -144,11 +139,6 @@ export function SingleProductPage() {
                   Link
                 </Button>
               </div>
-              {errorMessage && (
-                <p role="alert" className="text-destructive text-sm">
-                  {errorMessage}
-                </p>
-              )}
             </div>
           )}
         </CardContent>

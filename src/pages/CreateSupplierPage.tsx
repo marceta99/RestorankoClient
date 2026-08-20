@@ -9,7 +9,7 @@ import {
 } from '@/suppliers/suppliersApi'
 import { setRestaurantRepresentative, type Channel } from '@/suppliers/salesRepsApi'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -46,6 +46,7 @@ function newRepresentativeDraft(): RepresentativeDraft {
 
 export function CreateSupplierPage() {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const [companyName, setCompanyName] = useState('')
   const [category, setCategory] = useState<SupplierCategory>('Both')
   const [isAllDay, setIsAllDay] = useState(true)
@@ -95,6 +96,7 @@ export function CreateSupplierPage() {
       return created
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['suppliers'] }),
+    onError: (error) => showErrorToast(error, 'Failed to create supplier.'),
   })
 
   function updateRepresentative(index: number, patch: Partial<RepresentativeDraft>) {
@@ -143,13 +145,6 @@ export function CreateSupplierPage() {
     event.preventDefault()
     mutation.mutate()
   }
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to create supplier.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (mutation.isSuccess) {
     return (
@@ -418,12 +413,6 @@ export function CreateSupplierPage() {
                   )
                 })}
               </div>
-            )}
-
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
             )}
 
             <Button type="submit" disabled={mutation.isPending}>

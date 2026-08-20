@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router'
 import { activateProfile } from '@/auth/authApi'
 import { setAuthToken } from '@/auth/token'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -16,6 +16,7 @@ export function ActivateAccountPage() {
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [passwordMismatch, setPasswordMismatch] = useState(false)
+  const { showErrorToast } = useToast()
 
   const mutation = useMutation({
     mutationFn: activateProfile,
@@ -23,6 +24,7 @@ export function ActivateAccountPage() {
       setAuthToken(data.accessToken)
       navigate('/', { replace: true })
     },
+    onError: (error) => showErrorToast(error, 'Activation failed.'),
   })
 
   function handleSubmit(event: FormEvent) {
@@ -37,14 +39,6 @@ export function ActivateAccountPage() {
     if (!token) return
     mutation.mutate({ token, newPassword })
   }
-
-  const errorMessage = passwordMismatch
-    ? 'Passwords do not match.'
-    : mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Activation failed.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (!token) {
     return (
@@ -93,9 +87,9 @@ export function ActivateAccountPage() {
                 onChange={(event) => setConfirmPassword(event.target.value)}
               />
             </div>
-            {errorMessage && (
+            {passwordMismatch && (
               <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
+                Passwords do not match.
               </p>
             )}
             <Button type="submit" disabled={mutation.isPending}>

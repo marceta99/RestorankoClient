@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { createRestaurant, type Address } from '@/restaurants/restaurantsApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,6 +12,7 @@ const emptyAddress: Address = { street: '', city: '', postalCode: '', country: '
 
 export function CreateRestaurantPage() {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const [name, setName] = useState('')
   const [address, setAddress] = useState<Address>(emptyAddress)
   const [deliveryAddress, setDeliveryAddress] = useState<Address>(emptyAddress)
@@ -19,19 +20,13 @@ export function CreateRestaurantPage() {
   const mutation = useMutation({
     mutationFn: createRestaurant,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['restaurants'] }),
+    onError: (error) => showErrorToast(error, 'Failed to create restaurant.'),
   })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     mutation.mutate({ name, address, deliveryAddress })
   }
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to create restaurant.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (mutation.isSuccess) {
     return (
@@ -120,12 +115,6 @@ export function CreateRestaurantPage() {
                 onChange={(event) => setDeliveryAddress({ ...deliveryAddress, country: event.target.value })}
               />
             </div>
-
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
 
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? 'Creating…' : 'Create restaurant'}

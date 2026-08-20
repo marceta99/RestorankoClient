@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createSalesRepresentative, listSalesRepresentatives, type Channel } from '@/suppliers/salesRepsApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -23,6 +23,7 @@ const channelLabels: Record<Channel, string> = {
 
 export function SalesRepresentativesSection({ supplierId }: { supplierId: string }) {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const repsQueryKey = ['suppliers', supplierId, 'sales-representatives']
 
   const repsQuery = useQuery({
@@ -50,19 +51,13 @@ export function SalesRepresentativesSection({ supplierId }: { supplierId: string
       setEmail('')
       setPreferredChannel('Sms')
     },
+    onError: (error) => showErrorToast(error, 'Failed to add representative.'),
   })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     createMutation.mutate()
   }
-
-  const errorMessage =
-    createMutation.error instanceof ApiError
-      ? ((createMutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to add representative.')
-      : createMutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   return (
     <Card className="w-full max-w-lg">
@@ -141,11 +136,6 @@ export function SalesRepresentativesSection({ supplierId }: { supplierId: string
               </SelectContent>
             </Select>
           </div>
-          {errorMessage && (
-            <p role="alert" className="text-destructive text-sm">
-              {errorMessage}
-            </p>
-          )}
           <Button type="submit" disabled={createMutation.isPending}>
             {createMutation.isPending ? 'Adding…' : 'Add representative'}
           </Button>

@@ -8,7 +8,7 @@ import {
   type ReminderFrequency,
   type SupplierCategory,
 } from '@/suppliers/suppliersApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -42,6 +42,7 @@ function toInputTime(value: string) {
 
 export function SingleSupplierPage() {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const { id } = useParams<{ id: string }>()
 
   const supplierQuery = useQuery({
@@ -93,19 +94,13 @@ export function SingleSupplierPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['suppliers'] })
     },
+    onError: (error) => showErrorToast(error, 'Failed to update supplier.'),
   })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     mutation.mutate()
   }
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to update supplier.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (supplierQuery.isPending) {
     return <p className="text-muted-foreground text-sm p-4">Loading…</p>
@@ -252,11 +247,6 @@ export function SingleSupplierPage() {
               )}
             </div>
 
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
             {mutation.isSuccess && <p className="text-sm text-muted-foreground">Saved.</p>}
 
             <Button type="submit" disabled={mutation.isPending}>

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { listProductsForSupplier } from '@/suppliers/suppliersApi'
 import { linkSupplierProduct, listProducts } from '@/products/productsApi'
 import { PriceEditor } from '@/pricing/PriceEditor'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -18,6 +18,7 @@ import {
 
 export function SupplierProductsSection({ supplierId }: { supplierId: string }) {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const offersQueryKey = ['suppliers', supplierId, 'products']
 
   const offersQuery = useQuery({
@@ -38,14 +39,8 @@ export function SupplierProductsSection({ supplierId }: { supplierId: string }) 
       queryClient.invalidateQueries({ queryKey: offersQueryKey })
       setSelectedProductId('')
     },
+    onError: (error) => showErrorToast(error, 'Failed to link product.'),
   })
-
-  const errorMessage =
-    linkMutation.error instanceof ApiError
-      ? ((linkMutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to link product.')
-      : linkMutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   const linkedProductIds = new Set(offersQuery.data?.map((offer) => offer.productId))
   const linkableProducts = (productsQuery.data ?? []).filter((product) => !linkedProductIds.has(product.id))
@@ -121,11 +116,6 @@ export function SupplierProductsSection({ supplierId }: { supplierId: string }) 
                 Link
               </Button>
             </div>
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
           </div>
         )}
       </CardContent>

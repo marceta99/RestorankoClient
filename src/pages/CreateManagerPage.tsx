@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { createManager, type ManagerType } from '@/managers/managersApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,6 +17,7 @@ const managerTypeLabels: Record<ManagerType, string> = {
 
 export function CreateManagerPage() {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const [email, setEmail] = useState('')
   const [fullName, setFullName] = useState('')
   const [managerType, setManagerType] = useState<ManagerType>('FoodAndDrink')
@@ -25,19 +26,13 @@ export function CreateManagerPage() {
   const mutation = useMutation({
     mutationFn: createManager,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['managers'] }),
+    onError: (error) => showErrorToast(error, 'Failed to create manager.'),
   })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     mutation.mutate({ email, fullName, managerType, phoneNumber })
   }
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to create manager.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (mutation.isSuccess) {
     return (
@@ -111,11 +106,6 @@ export function CreateManagerPage() {
                 </SelectContent>
               </Select>
             </div>
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? 'Creating…' : 'Create manager'}
             </Button>

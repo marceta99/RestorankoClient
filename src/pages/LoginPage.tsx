@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useLocation, useNavigate, type Location } from 'react-router'
 import { login } from '@/auth/authApi'
 import { setAuthToken } from '@/auth/token'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { showErrorToast } = useToast()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
@@ -23,19 +24,13 @@ export function LoginPage() {
       setAuthToken(data.accessToken)
       navigate(from, { replace: true })
     },
+    onError: (error) => showErrorToast(error, 'Login failed.'),
   })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     mutation.mutate({ email, password })
   }
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Login failed.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   return (
     <div className="min-h-svh bg-background text-foreground flex items-center justify-center p-4">
@@ -68,11 +63,6 @@ export function LoginPage() {
                 onChange={(event) => setPassword(event.target.value)}
               />
             </div>
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? 'Signing in…' : 'Sign in'}
             </Button>

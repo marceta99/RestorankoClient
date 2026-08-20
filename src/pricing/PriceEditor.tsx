@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { setPrice } from '@/pricing/pricingApi'
 import { PriceHistoryChart } from '@/pricing/PriceHistoryChart'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -18,6 +18,7 @@ export function PriceEditor({
   queryKey: unknown[]
 }) {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const [isEditing, setIsEditing] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
   const [price, setPriceValue] = useState(currentPrice?.toString() ?? '')
@@ -28,14 +29,8 @@ export function PriceEditor({
       queryClient.invalidateQueries({ queryKey })
       setIsEditing(false)
     },
+    onError: (error) => showErrorToast(error, 'Failed to update price.'),
   })
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to update price.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -69,11 +64,6 @@ export function PriceEditor({
               Cancel
             </Button>
           </div>
-          {errorMessage && (
-            <p role="alert" className="text-destructive text-xs">
-              {errorMessage}
-            </p>
-          )}
         </form>
       ) : (
         <div className="flex items-center gap-2">

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { createProduct, type ProductCategory, type UnitOfMeasure } from '@/products/productsApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -24,6 +24,7 @@ const unitLabels: Record<UnitOfMeasure, string> = {
 
 export function CreateProductPage() {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const [name, setName] = useState('')
   const [category, setCategory] = useState<ProductCategory>('Food')
   const [unitOfMeasure, setUnitOfMeasure] = useState<UnitOfMeasure>('Kilogram')
@@ -31,19 +32,13 @@ export function CreateProductPage() {
   const mutation = useMutation({
     mutationFn: createProduct,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['products'] }),
+    onError: (error) => showErrorToast(error, 'Failed to create product.'),
   })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     mutation.mutate({ name, category, unitOfMeasure })
   }
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to create product.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (mutation.isSuccess) {
     return (
@@ -106,11 +101,6 @@ export function CreateProductPage() {
                 </SelectContent>
               </Select>
             </div>
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? 'Creating…' : 'Create product'}
             </Button>

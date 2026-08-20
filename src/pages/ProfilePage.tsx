@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getMe, updateProfile } from '@/users/usersApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -11,6 +11,7 @@ const meQueryKey = ['me']
 
 export function ProfilePage() {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
 
   const meQuery = useQuery({
     queryKey: meQueryKey,
@@ -38,19 +39,13 @@ export function ProfilePage() {
     onSuccess: (updatedUser) => {
       queryClient.setQueryData(meQueryKey, updatedUser)
     },
+    onError: (error) => showErrorToast(error, 'Failed to update profile.'),
   })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     mutation.mutate()
   }
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to update profile.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (meQuery.isPending) {
     return <p className="text-muted-foreground text-sm p-4">Loading…</p>
@@ -95,11 +90,6 @@ export function ProfilePage() {
               </div>
             )}
 
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
             {mutation.isSuccess && <p className="text-sm text-muted-foreground">Saved.</p>}
 
             <Button type="submit" disabled={mutation.isPending}>

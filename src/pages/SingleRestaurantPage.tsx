@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useParams } from 'react-router'
 import { listRestaurants, updateRestaurant, type Address } from '@/restaurants/restaurantsApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,6 +12,7 @@ const emptyAddress: Address = { street: '', city: '', postalCode: '', country: '
 
 export function SingleRestaurantPage() {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const { id } = useParams<{ id: string }>()
 
   const restaurantsQuery = useQuery({
@@ -36,19 +37,13 @@ export function SingleRestaurantPage() {
   const mutation = useMutation({
     mutationFn: () => updateRestaurant(id!, { name, address, deliveryAddress }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['restaurants'] }),
+    onError: (error) => showErrorToast(error, 'Failed to update restaurant.'),
   })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     mutation.mutate()
   }
-
-  const errorMessage =
-    mutation.error instanceof ApiError
-      ? ((mutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to update restaurant.')
-      : mutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   if (restaurantsQuery.isPending) {
     return <p className="text-muted-foreground text-sm p-4">Loading…</p>
@@ -136,11 +131,6 @@ export function SingleRestaurantPage() {
               />
             </div>
 
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
             {mutation.isSuccess && <p className="text-sm text-muted-foreground">Saved.</p>}
 
             <Button type="submit" disabled={mutation.isPending}>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getPriceReminderHistory, sendPriceReminderNow, type MessageStatus } from '@/suppliers/suppliersApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -34,6 +34,7 @@ function statusVariant(status: MessageStatus) {
 
 export function PriceReminderHistorySection({ supplierId }: { supplierId: string }) {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const historyQueryKey = ['suppliers', supplierId, 'price-reminders']
   const [confirmOpen, setConfirmOpen] = useState(false)
 
@@ -48,14 +49,8 @@ export function PriceReminderHistorySection({ supplierId }: { supplierId: string
       setConfirmOpen(false)
       queryClient.invalidateQueries({ queryKey: historyQueryKey })
     },
+    onError: (error) => showErrorToast(error, 'Failed to send reminder.'),
   })
-
-  const errorMessage =
-    sendMutation.error instanceof ApiError
-      ? ((sendMutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to send reminder.')
-      : sendMutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   return (
     <Card className="w-full max-w-lg">
@@ -74,11 +69,6 @@ export function PriceReminderHistorySection({ supplierId }: { supplierId: string
                 This sends a reminder to every sales representative assigned to this supplier, right now.
               </DialogDescription>
             </DialogHeader>
-            {errorMessage && (
-              <p role="alert" className="text-destructive text-sm">
-                {errorMessage}
-              </p>
-            )}
             <DialogFooter>
               <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={sendMutation.isPending}>
                 Cancel

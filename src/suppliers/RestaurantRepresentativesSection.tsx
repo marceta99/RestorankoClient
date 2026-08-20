@@ -4,7 +4,7 @@ import {
   listSalesRepresentatives,
   setRestaurantRepresentative,
 } from '@/suppliers/salesRepsApi'
-import { ApiError } from '@/lib/api-client'
+import { useToast } from '@/lib/toast'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
@@ -18,6 +18,7 @@ import {
 
 export function RestaurantRepresentativesSection({ supplierId }: { supplierId: string }) {
   const queryClient = useQueryClient()
+  const { showErrorToast } = useToast()
   const assignmentsQueryKey = ['suppliers', supplierId, 'restaurant-representatives']
 
   const assignmentsQuery = useQuery({
@@ -34,14 +35,8 @@ export function RestaurantRepresentativesSection({ supplierId }: { supplierId: s
     mutationFn: ({ restaurantId, salesRepresentativeId }: { restaurantId: string; salesRepresentativeId: string }) =>
       setRestaurantRepresentative(supplierId, restaurantId, salesRepresentativeId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: assignmentsQueryKey }),
+    onError: (error) => showErrorToast(error, 'Failed to set representative.'),
   })
-
-  const errorMessage =
-    setMutation.error instanceof ApiError
-      ? ((setMutation.error.body as { message?: string } | undefined)?.message ?? 'Failed to set representative.')
-      : setMutation.error
-        ? 'Something went wrong. Please try again.'
-        : null
 
   return (
     <Card className="w-full max-w-lg">
@@ -96,12 +91,6 @@ export function RestaurantRepresentativesSection({ supplierId }: { supplierId: s
               ))}
             </TableBody>
           </Table>
-        )}
-
-        {errorMessage && (
-          <p role="alert" className="text-destructive text-sm">
-            {errorMessage}
-          </p>
         )}
       </CardContent>
     </Card>
