@@ -31,9 +31,14 @@ export function AppLayout() {
             Products
           </Link>
         </nav>
-        <Button variant="ghost" size="sm" className="ml-auto" onClick={handleLogout}>
-          Log out
-        </Button>
+        <div className="ml-auto flex items-center gap-3">
+          <Link to="/profile" className="text-muted-foreground hover:text-foreground text-sm">
+            Profile
+          </Link>
+          <Button variant="ghost" size="sm" onClick={handleLogout}>
+            Log out
+          </Button>
+        </div>
       </header>
       <main className="flex-1">
         <Outlet />

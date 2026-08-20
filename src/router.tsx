@@ -19,6 +19,7 @@ import { SingleProductPage } from '@/pages/SingleProductPage'
 import { CreateOrderPage } from '@/pages/CreateOrderPage'
 import { OrderHistoryPage } from '@/pages/OrderHistoryPage'
 import { PublicPriceUpdatePage } from '@/pages/PublicPriceUpdatePage'
+import { ProfilePage } from '@/pages/ProfilePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
           { path: 'products', element: <ProductsListPage /> },
           { path: 'products/new', element: <CreateProductPage /> },
           { path: 'products/:id', element: <SingleProductPage /> },
+          { path: 'profile', element: <ProfilePage /> },
         ],
       },
     ],
