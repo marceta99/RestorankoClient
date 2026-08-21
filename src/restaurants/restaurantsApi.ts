@@ -12,6 +12,7 @@ export interface Restaurant {
   name: string
   address: Address
   deliveryAddress: Address
+  pictureUrl: string | null
 }
 
 export function listRestaurants() {
@@ -22,12 +23,28 @@ export interface CreateRestaurantRequest {
   name: string
   address: Address
   deliveryAddress: Address
+  picture: File | null
+}
+
+function setAddressFields(formData: FormData, prefix: string, address: Address) {
+  formData.set(`${prefix}.Street`, address.street)
+  formData.set(`${prefix}.City`, address.city)
+  formData.set(`${prefix}.PostalCode`, address.postalCode)
+  formData.set(`${prefix}.Country`, address.country)
 }
 
 export function createRestaurant(request: CreateRestaurantRequest) {
+  const formData = new FormData()
+  formData.set('Name', request.name)
+  setAddressFields(formData, 'Address', request.address)
+  setAddressFields(formData, 'DeliveryAddress', request.deliveryAddress)
+  if (request.picture) {
+    formData.set('Picture', request.picture)
+  }
+
   return apiFetch<Restaurant>('/api/restaurants', {
     method: 'POST',
-    body: JSON.stringify(request),
+    body: formData,
   })
 }
 

@@ -16,6 +16,7 @@ export function CreateRestaurantPage() {
   const [name, setName] = useState('')
   const [address, setAddress] = useState<Address>(emptyAddress)
   const [deliveryAddress, setDeliveryAddress] = useState<Address>(emptyAddress)
+  const [picture, setPicture] = useState<File | null>(null)
 
   const mutation = useMutation({
     mutationFn: createRestaurant,
@@ -25,7 +26,7 @@ export function CreateRestaurantPage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    mutation.mutate({ name, address, deliveryAddress })
+    mutation.mutate({ name, address, deliveryAddress, picture })
   }
 
   if (mutation.isSuccess) {
@@ -113,6 +114,16 @@ export function CreateRestaurantPage() {
                 required
                 value={deliveryAddress.country}
                 onChange={(event) => setDeliveryAddress({ ...deliveryAddress, country: event.target.value })}
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="picture">Picture (optional)</Label>
+              <Input
+                id="picture"
+                type="file"
+                accept="image/png,image/jpeg"
+                onChange={(event) => setPicture(event.target.files?.[0] ?? null)}
               />
             </div>
 

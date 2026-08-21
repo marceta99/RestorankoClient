@@ -41,6 +41,7 @@ export function HomePage() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead />
               <TableHead>Name</TableHead>
               <TableHead>Address</TableHead>
               <TableHead>Delivery address</TableHead>
@@ -50,6 +51,17 @@ export function HomePage() {
           <TableBody>
             {restaurantsQuery.data.map((restaurant) => (
               <TableRow key={restaurant.id}>
+                <TableCell>
+                  {restaurant.pictureUrl ? (
+                    <img
+                      src={restaurant.pictureUrl}
+                      alt={restaurant.name}
+                      className="h-10 w-10 rounded object-cover"
+                    />
+                  ) : (
+                    <div className="h-10 w-10 rounded bg-muted" />
+                  )}
+                </TableCell>
                 <TableCell className="font-medium">
                   <Link to={`/restaurants/${restaurant.id}`} className="hover:underline">
                     {restaurant.name}
