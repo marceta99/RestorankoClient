@@ -52,11 +52,20 @@ export interface UpdateRestaurantRequest {
   name: string
   address: Address
   deliveryAddress: Address
+  picture: File | null
 }
 
 export function updateRestaurant(restaurantId: string, request: UpdateRestaurantRequest) {
+  const formData = new FormData()
+  formData.set('Name', request.name)
+  setAddressFields(formData, 'Address', request.address)
+  setAddressFields(formData, 'DeliveryAddress', request.deliveryAddress)
+  if (request.picture) {
+    formData.set('Picture', request.picture)
+  }
+
   return apiFetch<Restaurant>(`/api/restaurants/${restaurantId}`, {
     method: 'PUT',
-    body: JSON.stringify(request),
+    body: formData,
   })
 }

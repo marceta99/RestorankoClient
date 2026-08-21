@@ -25,6 +25,7 @@ export function SingleRestaurantPage() {
   const [name, setName] = useState('')
   const [address, setAddress] = useState<Address>(emptyAddress)
   const [deliveryAddress, setDeliveryAddress] = useState<Address>(emptyAddress)
+  const [picture, setPicture] = useState<File | null>(null)
 
   useEffect(() => {
     if (restaurant) {
@@ -35,8 +36,11 @@ export function SingleRestaurantPage() {
   }, [restaurant])
 
   const mutation = useMutation({
-    mutationFn: () => updateRestaurant(id!, { name, address, deliveryAddress }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['restaurants'] }),
+    mutationFn: () => updateRestaurant(id!, { name, address, deliveryAddress, picture }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['restaurants'] })
+      setPicture(null)
+    },
     onError: (error) => showErrorToast(error, 'Failed to update restaurant.'),
   })
 
@@ -70,6 +74,14 @@ export function SingleRestaurantPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {restaurant.pictureUrl && (
+              <img
+                src={restaurant.pictureUrl}
+                alt={restaurant.name}
+                className="h-16 w-auto self-start rounded object-cover"
+              />
+            )}
+
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Name</Label>
               <Input id="name" required value={name} onChange={(event) => setName(event.target.value)} />
@@ -128,6 +140,16 @@ export function SingleRestaurantPage() {
                 required
                 value={deliveryAddress.country}
                 onChange={(event) => setDeliveryAddress({ ...deliveryAddress, country: event.target.value })}
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="picture">{restaurant.pictureUrl ? 'Replace picture' : 'Picture (optional)'}</Label>
+              <Input
+                id="picture"
+                type="file"
+                accept="image/png,image/jpeg"
+                onChange={(event) => setPicture(event.target.files?.[0] ?? null)}
               />
             </div>
 
