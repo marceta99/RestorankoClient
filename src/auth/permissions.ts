@@ -12,6 +12,7 @@ interface RoutePermission {
 const routePermissions: RoutePermission[] = [
   { pattern: '/chains', roles: ['SuperAdmin'] },
   { pattern: '/chains/new', roles: ['SuperAdmin'] },
+  { pattern: '/chain-settings', roles: ['RestaurantChainAdmin'] },
   { pattern: '/managers', roles: ['RestaurantChainAdmin'] },
   { pattern: '/managers/new', roles: ['RestaurantChainAdmin'] },
   { pattern: '/suppliers', roles: ['RestaurantChainAdmin'] },

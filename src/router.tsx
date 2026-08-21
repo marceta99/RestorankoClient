@@ -6,6 +6,7 @@ import { LoginPage } from '@/pages/LoginPage'
 import { ActivateAccountPage } from '@/pages/ActivateAccountPage'
 import { ChainsListPage } from '@/pages/ChainsListPage'
 import { CreateChainPage } from '@/pages/CreateChainPage'
+import { ChainSettingsPage } from '@/pages/ChainSettingsPage'
 import { SingleRestaurantPage } from '@/pages/SingleRestaurantPage'
 import { CreateRestaurantPage } from '@/pages/CreateRestaurantPage'
 import { ManagersPage } from '@/pages/ManagersPage'
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
           { path: 'restaurants/:restaurantId/orders/history', element: <OrderHistoryPage /> },
           { path: 'chains', element: <ChainsListPage /> },
           { path: 'chains/new', element: <CreateChainPage /> },
+          { path: 'chain-settings', element: <ChainSettingsPage /> },
           { path: 'managers', element: <ManagersPage /> },
           { path: 'managers/new', element: <CreateManagerPage /> },
           { path: 'suppliers', element: <SuppliersListPage /> },

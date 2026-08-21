@@ -1,12 +1,20 @@
 import { Link, Outlet, useNavigate } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { clearAuthToken } from '@/auth/token'
 import { useCurrentUser } from '@/auth/useCurrentUser'
+import { getCurrentChain } from '@/chains/chainsApi'
 
 export function AppLayout() {
   const navigate = useNavigate()
   const meQuery = useCurrentUser()
   const role = meQuery.data?.role
+
+  const chainQuery = useQuery({
+    queryKey: ['chains', 'current'],
+    queryFn: getCurrentChain,
+    enabled: role === 'RestaurantChainAdmin' || role === 'RestaurantManager',
+  })
 
   function handleLogout() {
     clearAuthToken()
@@ -16,7 +24,11 @@ export function AppLayout() {
   return (
     <div className="min-h-svh bg-background text-foreground flex flex-col">
       <header className="border-b border-border px-4 py-3 flex items-center gap-4">
-        <span className="font-semibold">Restoranko</span>
+        {chainQuery.data?.logoUrl ? (
+          <img src={chainQuery.data.logoUrl} alt={chainQuery.data.name} className="h-8 w-auto" />
+        ) : (
+          <span className="font-semibold">Restoranko</span>
+        )}
         <nav className="flex gap-3 text-sm">
           {role !== 'SuperAdmin' && (
             <Link to="/" className="text-muted-foreground hover:text-foreground">
@@ -38,6 +50,9 @@ export function AppLayout() {
               </Link>
               <Link to="/products" className="text-muted-foreground hover:text-foreground">
                 Products
+              </Link>
+              <Link to="/chain-settings" className="text-muted-foreground hover:text-foreground">
+                Chain settings
               </Link>
             </>
           )}

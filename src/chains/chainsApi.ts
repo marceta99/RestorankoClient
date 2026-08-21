@@ -15,6 +15,10 @@ export function listChains() {
   return apiFetch<ChainListItem[]>('/api/chains')
 }
 
+export function getCurrentChain() {
+  return apiFetch<ChainListItem>('/api/chains/current')
+}
+
 export function resendInvite(chainId: string) {
   return apiFetch<void>(`/api/chains/${chainId}/resend-invite`, { method: 'POST' })
 }
@@ -41,6 +45,24 @@ export function createChain(request: CreateChainRequest) {
 
   return apiFetch<ChainListItem>('/api/chains', {
     method: 'POST',
+    body: formData,
+  })
+}
+
+export interface UpdateChainRequest {
+  name: string
+  logo: File | null
+}
+
+export function updateCurrentChain(request: UpdateChainRequest) {
+  const formData = new FormData()
+  formData.set('Name', request.name)
+  if (request.logo) {
+    formData.set('Logo', request.logo)
+  }
+
+  return apiFetch<ChainListItem>('/api/chains/current', {
+    method: 'PUT',
     body: formData,
   })
 }
