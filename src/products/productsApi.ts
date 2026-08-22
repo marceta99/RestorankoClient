@@ -8,6 +8,7 @@ export interface Product {
   name: string
   category: ProductCategory
   unitOfMeasure: UnitOfMeasure
+  pictureUrl: string | null
 }
 
 export function listProducts(search?: string) {
@@ -19,12 +20,43 @@ export interface CreateProductRequest {
   name: string
   category: ProductCategory
   unitOfMeasure: UnitOfMeasure
+  picture: File | null
 }
 
 export function createProduct(request: CreateProductRequest) {
+  const formData = new FormData()
+  formData.set('Name', request.name)
+  formData.set('Category', request.category)
+  formData.set('UnitOfMeasure', request.unitOfMeasure)
+  if (request.picture) {
+    formData.set('Picture', request.picture)
+  }
+
   return apiFetch<Product>('/api/products', {
     method: 'POST',
-    body: JSON.stringify(request),
+    body: formData,
+  })
+}
+
+export interface UpdateProductRequest {
+  name: string
+  category: ProductCategory
+  unitOfMeasure: UnitOfMeasure
+  picture: File | null
+}
+
+export function updateProduct(productId: string, request: UpdateProductRequest) {
+  const formData = new FormData()
+  formData.set('Name', request.name)
+  formData.set('Category', request.category)
+  formData.set('UnitOfMeasure', request.unitOfMeasure)
+  if (request.picture) {
+    formData.set('Picture', request.picture)
+  }
+
+  return apiFetch<Product>(`/api/products/${productId}`, {
+    method: 'PUT',
+    body: formData,
   })
 }
 

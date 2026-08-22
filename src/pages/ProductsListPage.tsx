@@ -52,6 +52,7 @@ export function ProductsListPage() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead />
               <TableHead>Name</TableHead>
               <TableHead>Category</TableHead>
               <TableHead>Unit</TableHead>
@@ -60,6 +61,17 @@ export function ProductsListPage() {
           <TableBody>
             {productsQuery.data.map((product) => (
               <TableRow key={product.id}>
+                <TableCell>
+                  {product.pictureUrl ? (
+                    <img
+                      src={product.pictureUrl}
+                      alt={product.name}
+                      className="h-10 w-10 rounded object-cover"
+                    />
+                  ) : (
+                    <div className="h-10 w-10 rounded bg-muted" />
+                  )}
+                </TableCell>
                 <TableCell className="font-medium">
                   <Link to={`/products/${product.id}`} className="hover:underline">
                     {product.name}

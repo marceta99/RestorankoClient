@@ -8,6 +8,7 @@ export interface OrderableOffer {
   productName: string
   category: ProductCategory
   unitOfMeasure: UnitOfMeasure
+  productPictureUrl: string | null
   supplierId: string
   supplierCompanyName: string
   price: number

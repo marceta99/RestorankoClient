@@ -28,6 +28,7 @@ export function CreateProductPage() {
   const [name, setName] = useState('')
   const [category, setCategory] = useState<ProductCategory>('Food')
   const [unitOfMeasure, setUnitOfMeasure] = useState<UnitOfMeasure>('Kilogram')
+  const [picture, setPicture] = useState<File | null>(null)
 
   const mutation = useMutation({
     mutationFn: createProduct,
@@ -37,7 +38,7 @@ export function CreateProductPage() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    mutation.mutate({ name, category, unitOfMeasure })
+    mutation.mutate({ name, category, unitOfMeasure, picture })
   }
 
   if (mutation.isSuccess) {
@@ -100,6 +101,15 @@ export function CreateProductPage() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="picture">Picture (optional)</Label>
+              <Input
+                id="picture"
+                type="file"
+                accept="image/png,image/jpeg"
+                onChange={(event) => setPicture(event.target.files?.[0] ?? null)}
+              />
             </div>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? 'Creating…' : 'Create product'}
