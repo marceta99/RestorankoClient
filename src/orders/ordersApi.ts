@@ -17,9 +17,9 @@ export interface OrderableOffer {
   orderCutoffTime: string | null
 }
 
-export function searchOffers(productName?: string) {
+export function searchOffers(restaurantId: string, productName?: string) {
   const query = productName ? `?productName=${encodeURIComponent(productName)}` : ''
-  return apiFetch<OrderableOffer[]>(`/api/orders/offers${query}`)
+  return apiFetch<OrderableOffer[]>(`/api/restaurants/${restaurantId}/orders/offers${query}`)
 }
 
 export interface CartItem {

@@ -46,8 +46,9 @@ export function CreateOrderPage() {
   const restaurant = restaurantsQuery.data?.find((restaurant) => restaurant.id === restaurantId)
 
   const offersQuery = useQuery({
-    queryKey: ['orders', 'offers', search],
-    queryFn: () => searchOffers(search || undefined),
+    queryKey: ['orders', 'offers', restaurantId, search],
+    queryFn: () => searchOffers(restaurantId!, search || undefined),
+    enabled: !!restaurantId,
   })
 
   const filteredOffers = useMemo(
