@@ -13,6 +13,8 @@ export interface Restaurant {
   address: Address
   deliveryAddress: Address
   pictureUrl: string | null
+  openOrdersCount: number
+  managersCount: number
 }
 
 export function listRestaurants() {
