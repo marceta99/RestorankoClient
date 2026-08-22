@@ -27,6 +27,7 @@ export interface CartItem {
   supplierProductId: string
   productName: string
   unitOfMeasure: UnitOfMeasure
+  productPictureUrl: string | null
   quantity: number
   unitPrice: number
   lineTotal: number

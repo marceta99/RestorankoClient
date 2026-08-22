@@ -131,9 +131,17 @@ export function CartSidebar({
 
                 return (
                   <div key={item.id} className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted">
-                      <ImageIcon className="size-4 text-muted-foreground/40" />
-                    </div>
+                    {item.productPictureUrl ? (
+                      <img
+                        src={item.productPictureUrl}
+                        alt={item.productName}
+                        className="size-11 shrink-0 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted">
+                        <ImageIcon className="size-4 text-muted-foreground/40" />
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{item.productName}</p>
                       <p className="text-xs text-muted-foreground">{item.unitOfMeasure}</p>
