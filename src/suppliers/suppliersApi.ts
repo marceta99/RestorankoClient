@@ -21,6 +21,11 @@ export interface PriceReminderSchedule {
   timeOfDay: string
 }
 
+export interface PrimaryRepresentative {
+  fullName: string
+  email: string | null
+}
+
 export interface Supplier {
   id: string
   companyName: string
@@ -28,10 +33,25 @@ export interface Supplier {
   isAllDay: boolean
   orderCutoffTime: string | null
   priceReminderSchedule: PriceReminderSchedule
+  productsCount: number
+  representativesCount: number
+  primaryRepresentative: PrimaryRepresentative | null
 }
 
-export function listSuppliers() {
-  return apiFetch<Supplier[]>('/api/suppliers')
+export interface ListSuppliersFilters {
+  search?: string
+  category?: SupplierCategory
+  remindersEnabled?: boolean
+}
+
+export function listSuppliers(filters: ListSuppliersFilters = {}) {
+  const params = new URLSearchParams()
+  if (filters.search) params.set('search', filters.search)
+  if (filters.category) params.set('category', filters.category)
+  if (filters.remindersEnabled !== undefined) params.set('remindersEnabled', String(filters.remindersEnabled))
+
+  const query = params.toString()
+  return apiFetch<Supplier[]>(`/api/suppliers${query ? `?${query}` : ''}`)
 }
 
 export interface CreateSupplierRequest {

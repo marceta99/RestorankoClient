@@ -59,7 +59,7 @@ export function SingleProductPage() {
 
   const suppliersQuery = useQuery({
     queryKey: ['suppliers'],
-    queryFn: listSuppliers,
+    queryFn: () => listSuppliers(),
   })
 
   const [selectedSupplierId, setSelectedSupplierId] = useState('')

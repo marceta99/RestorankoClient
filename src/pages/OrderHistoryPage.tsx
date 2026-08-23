@@ -132,7 +132,7 @@ export function OrderHistoryPage() {
 
   const suppliersQuery = useQuery({
     queryKey: ['suppliers'],
-    queryFn: listSuppliers,
+    queryFn: () => listSuppliers(),
   })
 
   const filters = {

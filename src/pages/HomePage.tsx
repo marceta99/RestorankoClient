@@ -57,7 +57,7 @@ export function HomePage() {
 
   const suppliersQuery = useQuery({
     queryKey: ['suppliers'],
-    queryFn: listSuppliers,
+    queryFn: () => listSuppliers(),
     enabled: isChainAdmin,
   })
 
