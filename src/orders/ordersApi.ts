@@ -39,6 +39,7 @@ export type DeliveryStatus =
   | 'OrderMessageSentToSupplierFailed'
   | 'RestaurantReceivedOrder'
   | 'RestaurantPartiallyReceivedOrder'
+  | 'RestaurantDidNotReceiveOrder'
 
 export interface CartSupplierGroup {
   supplierId: string
@@ -167,7 +168,7 @@ export function getChainOrderHistory(filters: ChainOrderHistoryFilters) {
   return apiFetch<ChainOrderHistory>(`/api/orders/history?${params.toString()}`)
 }
 
-export type DeliveryOutcome = 'Received' | 'PartiallyReceived'
+export type DeliveryOutcome = 'Received' | 'PartiallyReceived' | 'NotDelivered'
 
 export function updateSupplierOrderDeliveryStatus(
   restaurantId: string,

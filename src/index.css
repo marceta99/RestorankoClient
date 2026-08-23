@@ -128,3 +128,15 @@
     @apply font-sans;
     }
 }
+
+/* Keeps a row horizontally scrollable (touch/trackpad swipe still works) while hiding the
+   scrollbar track itself - used for mobile filter-pill/card strips where the bar looks out of
+   place against the rest of the native-app-like UI. */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

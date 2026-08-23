@@ -1,16 +1,11 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  getOrderHistory,
-  updateSupplierOrderDeliveryStatus,
-  type CartSupplierGroup,
-  type DeliveryStatus,
-} from '@/orders/ordersApi'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { getOrderHistory, type CartSupplierGroup, type DeliveryStatus } from '@/orders/ordersApi'
 import { DeliveryStatusBadge } from '@/orders/DeliveryStatusBadge'
+import { DeliveryStatusDialog } from '@/orders/DeliveryStatusDialog'
 import { listSuppliers } from '@/suppliers/suppliersApi'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -21,6 +16,7 @@ const statusFilterOptions: { value: DeliveryStatus; label: string }[] = [
   { value: 'OrderMessageSentToSupplierFailed', label: 'Failed to send' },
   { value: 'RestaurantReceivedOrder', label: 'Received' },
   { value: 'RestaurantPartiallyReceivedOrder', label: 'Partially received' },
+  { value: 'RestaurantDidNotReceiveOrder', label: 'Not delivered' },
 ]
 
 function historyQueryKey(restaurantId: string | undefined) {
@@ -37,29 +33,10 @@ function SupplierGroupDeliverySection({
   group: CartSupplierGroup
 }) {
   const queryClient = useQueryClient()
-  const [deliveryNote, setDeliveryNote] = useState('')
 
   function invalidateHistory() {
     queryClient.invalidateQueries({ queryKey: historyQueryKey(restaurantId) })
   }
-
-  const updateStatusMutation = useMutation({
-    mutationFn: (deliveryOutcome: 'Received' | 'PartiallyReceived') =>
-      updateSupplierOrderDeliveryStatus(
-        restaurantId,
-        orderId,
-        group.supplierId,
-        deliveryOutcome,
-        deliveryNote.trim() === '' ? null : deliveryNote,
-      ),
-    onSuccess: () => {
-      setDeliveryNote('')
-      invalidateHistory()
-    },
-  })
-
-  const isPending = updateStatusMutation.isPending
-  const hasError = updateStatusMutation.isError
 
   return (
     <div className="flex flex-col gap-1 border-t border-border pt-3 first:border-t-0 first:pt-0">
@@ -83,31 +60,16 @@ function SupplierGroupDeliverySection({
         </p>
       )}
 
-      <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:items-center">
-        <Input
-          placeholder="Delivery note (required for partial)"
-          value={deliveryNote}
-          onChange={(event) => setDeliveryNote(event.target.value)}
-          className="flex-1"
-        />
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" disabled={isPending} onClick={() => updateStatusMutation.mutate('Received')}>
-            Mark received
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={isPending || deliveryNote.trim() === ''}
-            onClick={() => updateStatusMutation.mutate('PartiallyReceived')}
-          >
-            Mark partially received
-          </Button>
+      {group.deliveryStatus === 'OrderMessageSentToSupplier' && (
+        <div className="pt-2">
+          <DeliveryStatusDialog
+            restaurantId={restaurantId}
+            orderId={orderId}
+            supplierId={group.supplierId}
+            subtitle={group.supplierCompanyName}
+            onUpdated={invalidateHistory}
+          />
         </div>
-      </div>
-      {hasError && (
-        <p role="alert" className="text-destructive text-sm">
-          Failed to update delivery status.
-        </p>
       )}
     </div>
   )

@@ -6,6 +6,8 @@ export type ManagerType = 'Food' | 'Drink' | 'FoodAndDrink'
 export interface AssignedRestaurant {
   id: string
   name: string
+  street: string
+  city: string
 }
 
 export interface CurrentUser {

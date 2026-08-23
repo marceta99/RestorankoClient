@@ -10,6 +10,8 @@ export function deliveryStatusLabel(status: DeliveryStatus) {
       return 'Received'
     case 'RestaurantPartiallyReceivedOrder':
       return 'Partially received'
+    case 'RestaurantDidNotReceiveOrder':
+      return 'Not delivered'
     case 'InsideCart':
       return 'Pending'
   }
@@ -25,6 +27,8 @@ export function deliveryStatusColorClass(status: DeliveryStatus) {
       return 'bg-amber-100 text-amber-700'
     case 'OrderMessageSentToSupplierFailed':
       return 'bg-red-100 text-red-700'
+    case 'RestaurantDidNotReceiveOrder':
+      return 'bg-red-100 text-red-700'
     case 'InsideCart':
       return 'bg-muted text-muted-foreground'
   }
@@ -39,6 +43,8 @@ export function deliveryStatusDotClass(status: DeliveryStatus) {
     case 'RestaurantPartiallyReceivedOrder':
       return 'bg-amber-600'
     case 'OrderMessageSentToSupplierFailed':
+      return 'bg-red-600'
+    case 'RestaurantDidNotReceiveOrder':
       return 'bg-red-600'
     case 'InsideCart':
       return 'bg-muted-foreground'

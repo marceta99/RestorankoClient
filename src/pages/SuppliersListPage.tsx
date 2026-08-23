@@ -120,7 +120,7 @@ export function SuppliersListPage() {
           </Select>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto md:hidden">
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide md:hidden">
           {categoryTabs.map((tab) => (
             <button
               key={tab.value}

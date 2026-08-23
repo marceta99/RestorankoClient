@@ -1,19 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, ArrowUpRight, CheckCircle2, Truck, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import {
-  getChainOrderHistory,
-  updateSupplierOrderDeliveryStatus,
-  type DeliveryStatus,
-  type OrderHistoryItem,
-} from '@/orders/ordersApi'
+import { getChainOrderHistory, type DeliveryStatus, type OrderHistoryItem } from '@/orders/ordersApi'
 import { DeliveryStatusBadge } from '@/orders/DeliveryStatusBadge'
+import { DeliveryStatusDialog } from '@/orders/DeliveryStatusDialog'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
 import { listSuppliers } from '@/suppliers/suppliersApi'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 
@@ -22,6 +16,7 @@ const statusFilterOptions: { value: DeliveryStatus; label: string }[] = [
   { value: 'OrderMessageSentToSupplierFailed', label: 'Failed to send' },
   { value: 'RestaurantReceivedOrder', label: 'Received' },
   { value: 'RestaurantPartiallyReceivedOrder', label: 'Partially received' },
+  { value: 'RestaurantDidNotReceiveOrder', label: 'Not delivered' },
 ]
 
 const mobileStatusPills: { value: string; label: string }[] = [
@@ -30,6 +25,7 @@ const mobileStatusPills: { value: string; label: string }[] = [
   { value: 'RestaurantReceivedOrder', label: 'Received' },
   { value: 'RestaurantPartiallyReceivedOrder', label: 'Partial' },
   { value: 'OrderMessageSentToSupplierFailed', label: 'Failed' },
+  { value: 'RestaurantDidNotReceiveOrder', label: 'Not delivered' },
 ]
 
 function noteBannerColorClass(status: DeliveryStatus) {
@@ -37,6 +33,7 @@ function noteBannerColorClass(status: DeliveryStatus) {
     case 'RestaurantPartiallyReceivedOrder':
       return 'bg-amber-50 text-amber-700'
     case 'OrderMessageSentToSupplierFailed':
+    case 'RestaurantDidNotReceiveOrder':
       return 'bg-red-50 text-red-700'
     default:
       return 'bg-blue-50 text-blue-700'
@@ -161,80 +158,8 @@ function MobileStatCard({
   )
 }
 
-function DeliveryActionCell({
-  restaurantId,
-  orderId,
-  supplierId,
-  status,
-}: {
-  restaurantId: string
-  orderId: string
-  supplierId: string
-  status: DeliveryStatus
-}) {
-  const queryClient = useQueryClient()
-  const [note, setNote] = useState('')
-  const [isEditingNote, setIsEditingNote] = useState(false)
-
-  const updateStatusMutation = useMutation({
-    mutationFn: (deliveryOutcome: 'Received' | 'PartiallyReceived') =>
-      updateSupplierOrderDeliveryStatus(restaurantId, orderId, supplierId, deliveryOutcome, note.trim() === '' ? null : note),
-    onSuccess: () => {
-      setNote('')
-      setIsEditingNote(false)
-      queryClient.invalidateQueries({ queryKey: ['orders', 'history'] })
-    },
-  })
-
-  if (status !== 'OrderMessageSentToSupplier' && status !== 'OrderMessageSentToSupplierFailed') {
-    return null
-  }
-
-  if (isEditingNote) {
-    return (
-      <div className="flex items-center gap-1.5">
-        <Input
-          autoFocus
-          placeholder="Note"
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-          className="h-8 w-32"
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={updateStatusMutation.isPending || note.trim() === ''}
-          onClick={() => updateStatusMutation.mutate('PartiallyReceived')}
-        >
-          Save
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => setIsEditingNote(false)}>
-          Cancel
-        </Button>
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex items-center gap-1.5">
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={updateStatusMutation.isPending}
-        onClick={() => updateStatusMutation.mutate('Received')}
-      >
-        Mark received
-      </Button>
-      <Button size="sm" variant="ghost" disabled={updateStatusMutation.isPending} onClick={() => setIsEditingNote(true)}>
-        Partially received
-      </Button>
-    </div>
-  )
-}
-
-function MobileOrderCard({ item }: { item: OrderHistoryItem }) {
-  const needsAction =
-    item.deliveryStatus === 'OrderMessageSentToSupplier' || item.deliveryStatus === 'OrderMessageSentToSupplierFailed'
+function MobileOrderCard({ item, onUpdated }: { item: OrderHistoryItem; onUpdated: () => void }) {
+  const needsAction = item.deliveryStatus === 'OrderMessageSentToSupplier'
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
@@ -265,11 +190,13 @@ function MobileOrderCard({ item }: { item: OrderHistoryItem }) {
 
       {needsAction && (
         <div className="mt-3 border-t border-border pt-3">
-          <DeliveryActionCell
+          <DeliveryStatusDialog
             restaurantId={item.restaurantId}
             orderId={item.orderId}
             supplierId={item.supplierId}
-            status={item.deliveryStatus}
+            subtitle={`${item.restaurantName} · ${item.supplierCompanyName}`}
+            onUpdated={onUpdated}
+            triggerClassName="w-full justify-center"
           />
         </div>
       )}
@@ -278,6 +205,7 @@ function MobileOrderCard({ item }: { item: OrderHistoryItem }) {
 }
 
 export function ChainOrderHistoryPage() {
+  const queryClient = useQueryClient()
   const [restaurantId, setRestaurantId] = useState('all')
   const [supplierId, setSupplierId] = useState('all')
   const [datePreset, setDatePreset] = useState<DatePreset>('all')
@@ -306,6 +234,10 @@ export function ChainOrderHistoryPage() {
   const pages = historyQuery.data?.pages ?? []
   const items = pages.flatMap((page) => page.items)
   const latestStats = pages.at(-1)
+
+  function invalidateHistory() {
+    queryClient.invalidateQueries({ queryKey: ['orders', 'history'] })
+  }
 
   const sentinelRef = useRef<HTMLDivElement>(null)
 
@@ -362,7 +294,7 @@ export function ChainOrderHistoryPage() {
       </div>
 
       {/* Mobile stat cards */}
-      <div className="flex gap-3 overflow-x-auto pb-1 md:hidden">
+      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide md:hidden">
         <MobileStatCard icon={Wallet} value={formatMoney(latestStats?.totalSpend ?? 0)} label="Total spend" color="orange" />
         <MobileStatCard icon={CheckCircle2} value={latestStats?.deliveredCount ?? 0} label="orders received" color="emerald" />
         <MobileStatCard icon={Truck} value={latestStats?.inTransitCount ?? 0} label="awaiting delivery" color="amber" />
@@ -429,7 +361,7 @@ export function ChainOrderHistoryPage() {
 
       {/* Mobile filters */}
       <div className="flex flex-col gap-3 md:hidden">
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           <Select value={restaurantId} onValueChange={setRestaurantId}>
             <SelectTrigger className="w-auto shrink-0 rounded-full">
               <SelectValue placeholder="Restaurant" />
@@ -472,7 +404,7 @@ export function ChainOrderHistoryPage() {
           </Select>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {mobileStatusPills.map((pill) => (
             <button
               key={pill.value}
@@ -528,12 +460,15 @@ export function ChainOrderHistoryPage() {
                     <DeliveryStatusBadge status={item.deliveryStatus} />
                   </TableCell>
                   <TableCell>
-                    <DeliveryActionCell
-                      restaurantId={item.restaurantId}
-                      orderId={item.orderId}
-                      supplierId={item.supplierId}
-                      status={item.deliveryStatus}
-                    />
+                    {item.deliveryStatus === 'OrderMessageSentToSupplier' && (
+                      <DeliveryStatusDialog
+                        restaurantId={item.restaurantId}
+                        orderId={item.orderId}
+                        supplierId={item.supplierId}
+                        subtitle={`${item.restaurantName} · ${item.supplierCompanyName}`}
+                        onUpdated={invalidateHistory}
+                      />
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -545,7 +480,7 @@ export function ChainOrderHistoryPage() {
       {items.length > 0 && (
         <div className="flex flex-col gap-3 md:hidden">
           {items.map((item) => (
-            <MobileOrderCard key={`${item.orderId}-${item.supplierId}`} item={item} />
+            <MobileOrderCard key={`${item.orderId}-${item.supplierId}`} item={item} onUpdated={invalidateHistory} />
           ))}
           <p className="pt-1 text-center text-xs text-muted-foreground">
             Showing {items.length} of{' '}

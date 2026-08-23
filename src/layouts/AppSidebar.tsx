@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { clearAuthToken } from '@/auth/token'
 import { useCurrentUser } from '@/auth/useCurrentUser'
 import { getCurrentChain } from '@/chains/chainsApi'
+import { usePageHeaderValue } from '@/layouts/PageHeaderContext'
 import type { Role } from '@/users/usersApi'
 
 interface NavItem {
@@ -36,6 +37,7 @@ export function AppSidebar({ isExpanded, onExpandedChange }: AppSidebarProps) {
   const meQuery = useCurrentUser()
   const role = meQuery.data?.role
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const pageHeader = usePageHeaderValue()
 
   const chainQuery = useQuery({
     queryKey: ['chains', 'current'],
@@ -75,11 +77,14 @@ export function AppSidebar({ isExpanded, onExpandedChange }: AppSidebarProps) {
         >
           <Menu className="size-5" />
         </button>
-        {chainQuery.data?.logoUrl ? (
+        {pageHeader ? (
+          <span className="flex-1 truncate font-semibold">{pageHeader.title}</span>
+        ) : chainQuery.data?.logoUrl ? (
           <img src={chainQuery.data.logoUrl} alt={chainQuery.data.name} className="h-7 w-auto" />
         ) : (
           <span className="font-semibold">Restoranko</span>
         )}
+        {pageHeader?.actions}
       </div>
 
       {isMobileOpen && (
