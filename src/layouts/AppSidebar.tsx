@@ -131,14 +131,25 @@ export function AppSidebar({ isExpanded, onExpandedChange }: AppSidebarProps) {
                       cn(
                         'rounded-lg py-2 text-sm font-medium transition-colors',
                         isActive
-                          ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                          ? 'text-primary'
                           : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                       ),
                     )
                   }
                 >
-                  <item.icon className="size-5 shrink-0" />
-                  <span className={labelClassName}>{item.label}</span>
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        className={cn(
+                          'flex size-8 shrink-0 items-center justify-center rounded-lg',
+                          isActive && 'bg-primary/10',
+                        )}
+                      >
+                        <item.icon className="size-5 shrink-0" />
+                      </span>
+                      <span className={labelClassName}>{item.label}</span>
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}

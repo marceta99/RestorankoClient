@@ -14,11 +14,27 @@ function greeting() {
   return 'Good evening'
 }
 
-function StatCard({ icon: Icon, label, value }: { icon: typeof Building2; label: string; value: number }) {
+const statColors = {
+  orange: 'bg-primary/10 text-primary',
+  amber: 'bg-amber-500/10 text-amber-600',
+  blue: 'bg-blue-500/10 text-blue-600',
+} as const
+
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  color,
+}: {
+  icon: typeof Building2
+  label: string
+  value: number
+  color: keyof typeof statColors
+}) {
   return (
     <Card>
       <CardContent className="flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <div className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${statColors[color]}`}>
           <Icon className="size-5" />
         </div>
         <div>
@@ -54,7 +70,7 @@ export function HomePage() {
         <div>
           <h1 className="text-xl font-semibold">
             {greeting()}
-            {meQuery.data?.fullName ? `, ${meQuery.data.fullName.split(' ')[0]}` : ''}
+            {meQuery.data?.fullName ? `, ${meQuery.data.fullName.split(' ')[0]}` : ''} 👋
           </h1>
           <p className="text-muted-foreground text-sm">Here's what's happening across your restaurants today.</p>
         </div>
@@ -66,9 +82,11 @@ export function HomePage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard icon={Building2} label="Restaurants" value={restaurants.length} />
-        <StatCard icon={ClipboardList} label="Open orders" value={openOrdersTotal} />
-        {isChainAdmin && <StatCard icon={Truck} label="Suppliers" value={suppliersQuery.data?.length ?? 0} />}
+        <StatCard icon={Building2} label="Restaurants" value={restaurants.length} color="orange" />
+        <StatCard icon={ClipboardList} label="Open orders" value={openOrdersTotal} color="amber" />
+        {isChainAdmin && (
+          <StatCard icon={Truck} label="Suppliers" value={suppliersQuery.data?.length ?? 0} color="blue" />
+        )}
       </div>
 
       {restaurantsQuery.isPending && <p className="text-muted-foreground text-sm">Loading…</p>}
@@ -85,7 +103,7 @@ export function HomePage() {
       {restaurants.length > 0 && (
         <div>
           <h2 className="mb-3 text-sm font-medium">Your restaurants</h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {restaurants.map((restaurant) => (
               <Link key={restaurant.id} to={`/restaurants/${restaurant.id}`} className="block">
                 <Card className="overflow-hidden py-0 transition-shadow hover:shadow-md">
@@ -93,31 +111,29 @@ export function HomePage() {
                     <img
                       src={restaurant.pictureUrl}
                       alt={restaurant.name}
-                      className="aspect-video w-full object-cover"
+                      className="aspect-[16/7] w-full object-cover"
                     />
                   ) : (
-                    <div className="flex aspect-video items-center justify-center bg-muted">
-                      <ImageIcon className="size-8 text-muted-foreground/40" />
+                    <div className="flex aspect-[16/7] items-center justify-center bg-muted">
+                      <ImageIcon className="size-6 text-muted-foreground/40" />
                     </div>
                   )}
-                  <CardContent className="flex flex-col gap-3 p-4">
+                  <CardContent className="flex flex-col gap-2 p-3">
                     <div>
-                      <p className="font-medium">{restaurant.name}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="truncate text-sm font-medium">{restaurant.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">
                         {restaurant.address.street}, {restaurant.address.city}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span>
-                        {restaurant.openOrdersCount} open order{restaurant.openOrdersCount === 1 ? '' : 's'}
-                      </span>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span>{restaurant.openOrdersCount} open</span>
                       <span>
                         {restaurant.managersCount} manager{restaurant.managersCount === 1 ? '' : 's'}
                       </span>
                     </div>
 
-                    <div className="flex gap-2" onClick={(event) => event.stopPropagation()}>
+                    <div className="flex gap-1.5" onClick={(event) => event.stopPropagation()}>
                       <Button asChild size="sm" className="flex-1">
                         <Link to={`/restaurants/${restaurant.id}/orders/new`}>New order</Link>
                       </Button>
