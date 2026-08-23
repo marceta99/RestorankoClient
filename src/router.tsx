@@ -19,6 +19,7 @@ import { CreateProductPage } from '@/pages/CreateProductPage'
 import { SingleProductPage } from '@/pages/SingleProductPage'
 import { CreateOrderPage } from '@/pages/CreateOrderPage'
 import { OrderHistoryPage } from '@/pages/OrderHistoryPage'
+import { ChainOrderHistoryPage } from '@/pages/ChainOrderHistoryPage'
 import { PublicPriceUpdatePage } from '@/pages/PublicPriceUpdatePage'
 import { ProfilePage } from '@/pages/ProfilePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
           { path: 'restaurants/:id', element: <SingleRestaurantPage /> },
           { path: 'restaurants/:restaurantId/orders/new', element: <CreateOrderPage /> },
           { path: 'restaurants/:restaurantId/orders/history', element: <OrderHistoryPage /> },
+          { path: 'order-history', element: <ChainOrderHistoryPage /> },
           { path: 'chains', element: <ChainsListPage /> },
           { path: 'chains/new', element: <CreateChainPage /> },
           { path: 'chain-settings', element: <ChainSettingsPage /> },

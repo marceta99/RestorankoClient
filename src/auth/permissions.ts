@@ -25,6 +25,7 @@ const routePermissions: RoutePermission[] = [
   { pattern: '/restaurants/:id', roles: ['RestaurantChainAdmin'] },
   { pattern: '/restaurants/:restaurantId/orders/new', roles: ['RestaurantChainAdmin', 'RestaurantManager'] },
   { pattern: '/restaurants/:restaurantId/orders/history', roles: ['RestaurantChainAdmin', 'RestaurantManager'] },
+  { pattern: '/order-history', roles: ['RestaurantChainAdmin', 'RestaurantManager'] },
 ]
 
 /** Returns the roles allowed on this path, or null when any authenticated role may access it. */

@@ -7,10 +7,9 @@ import {
   type CartSupplierGroup,
   type DeliveryStatus,
 } from '@/orders/ordersApi'
-import { deliveryStatusLabel, deliveryStatusVariant } from '@/orders/deliveryStatus'
+import { DeliveryStatusBadge } from '@/orders/DeliveryStatusBadge'
 import { listSuppliers } from '@/suppliers/suppliersApi'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -66,7 +65,7 @@ function SupplierGroupDeliverySection({
     <div className="flex flex-col gap-1 border-t border-border pt-3 first:border-t-0 first:pt-0">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">{group.supplierCompanyName}</span>
-        <Badge variant={deliveryStatusVariant(group.deliveryStatus)}>{deliveryStatusLabel(group.deliveryStatus)}</Badge>
+        <DeliveryStatusBadge status={group.deliveryStatus} />
       </div>
 
       {group.items.map((item) => (

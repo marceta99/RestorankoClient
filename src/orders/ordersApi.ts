@@ -124,6 +124,49 @@ export function getOrderHistory(restaurantId: string, filters: OrderHistoryFilte
   return apiFetch<PlacedOrder[]>(`/api/restaurants/${restaurantId}/orders/history${query ? `?${query}` : ''}`)
 }
 
+export interface OrderHistoryItem {
+  orderId: string
+  restaurantId: string
+  restaurantName: string
+  supplierId: string
+  supplierCompanyName: string
+  itemsCount: number
+  total: number
+  placedAt: string
+  deliveryStatus: DeliveryStatus
+  deliveryNote: string | null
+}
+
+export interface ChainOrderHistory {
+  items: OrderHistoryItem[]
+  totalSpend: number
+  deliveredCount: number
+  inTransitCount: number
+  needsAttentionCount: number
+  hasMore: boolean
+}
+
+export interface ChainOrderHistoryFilters {
+  restaurantId?: string
+  supplierId?: string
+  fromDate?: string
+  toDate?: string
+  status?: DeliveryStatus
+  page?: number
+}
+
+export function getChainOrderHistory(filters: ChainOrderHistoryFilters) {
+  const params = new URLSearchParams()
+  if (filters.restaurantId) params.set('restaurantId', filters.restaurantId)
+  if (filters.supplierId) params.set('supplierId', filters.supplierId)
+  if (filters.fromDate) params.set('fromDate', filters.fromDate)
+  if (filters.toDate) params.set('toDate', filters.toDate)
+  if (filters.status) params.set('status', filters.status)
+  params.set('page', String(filters.page ?? 1))
+
+  return apiFetch<ChainOrderHistory>(`/api/orders/history?${params.toString()}`)
+}
+
 export type DeliveryOutcome = 'Received' | 'PartiallyReceived'
 
 export function updateSupplierOrderDeliveryStatus(

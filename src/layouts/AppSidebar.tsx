@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Building2, Home, LogOut, Menu, Package, Settings, Truck, Users, X, type LucideIcon } from 'lucide-react'
+import { Building2, Home, LogOut, Menu, Package, Settings, Truck, Users, Warehouse, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { clearAuthToken } from '@/auth/token'
 import { useCurrentUser } from '@/auth/useCurrentUser'
@@ -18,9 +18,10 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { to: '/', label: 'Home', icon: Home, roles: ['RestaurantChainAdmin', 'RestaurantManager'], end: true },
+  { to: '/order-history', label: 'Order history', icon: Truck, roles: ['RestaurantChainAdmin', 'RestaurantManager'] },
   { to: '/chains', label: 'Chains', icon: Building2, roles: ['SuperAdmin'] },
   { to: '/managers', label: 'Managers', icon: Users, roles: ['RestaurantChainAdmin'] },
-  { to: '/suppliers', label: 'Suppliers', icon: Truck, roles: ['RestaurantChainAdmin'] },
+  { to: '/suppliers', label: 'Suppliers', icon: Warehouse, roles: ['RestaurantChainAdmin'] },
   { to: '/products', label: 'Products', icon: Package, roles: ['RestaurantChainAdmin'] },
   { to: '/chain-settings', label: 'Chain settings', icon: Settings, roles: ['RestaurantChainAdmin'] },
 ]

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CupSoda, ImageIcon, LayoutGrid, Search, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 import { addItemToCart, searchOffers, type OrderableOffer, type PlacedOrder } from '@/orders/ordersApi'
-import { deliveryStatusLabel, deliveryStatusVariant } from '@/orders/deliveryStatus'
+import { DeliveryStatusBadge } from '@/orders/DeliveryStatusBadge'
 import { CartSidebar, cartQueryKey } from '@/orders/CartSidebar'
 import { listRestaurants } from '@/restaurants/restaurantsApi'
 import type { ProductCategory } from '@/products/productsApi'
@@ -78,9 +78,7 @@ export function CreateOrderPage() {
               <div key={group.supplierId} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">{group.supplierCompanyName}</span>
-                  <Badge variant={deliveryStatusVariant(group.deliveryStatus)}>
-                    {deliveryStatusLabel(group.deliveryStatus)}
-                  </Badge>
+                  <DeliveryStatusBadge status={group.deliveryStatus} />
                 </div>
                 {group.items.map((item) => (
                   <div key={item.id} className="flex justify-between text-sm text-muted-foreground">
